@@ -1,0 +1,1271 @@
+
+
+/* ===== Admin Login Page ===== */
+
+.admin-login-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 30px 20px 65px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(255, 190, 75, 0.13), transparent 35%),
+    radial-gradient(ellipse at 90% 90%, rgba(239, 68, 68, 0.09), transparent 35%),
+    #f5f6fa;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.admin-login-decoration {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.decoration-one {
+  width: 330px;
+  height: 330px;
+  top: -150px;
+  right: -70px;
+  background: rgba(255, 190, 75, 0.12);
+}
+
+.decoration-two {
+  width: 280px;
+  height: 280px;
+  bottom: -130px;
+  left: -80px;
+  background: rgba(239, 68, 68, 0.07);
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px 36px 28px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(27, 31, 42, 0.12);
+}
+
+.admin-brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.admin-brand-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: #ffbd4a;
+  color: #171717;
+  box-shadow: 0 7px 18px rgba(255, 189, 74, 0.28);
+}
+
+.admin-brand h1 {
+  margin: 0;
+  color: #171717;
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.admin-brand h1 span {
+  color: #ef4444;
+}
+
+.admin-brand p {
+  margin: 8px 0 0;
+  color: #777d89;
+  font-size: 13px;
+}
+
+.admin-login-heading {
+  margin-bottom: 25px;
+}
+
+.admin-shield {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+  border-radius: 13px;
+  background: #fff5df;
+  color: #c68112;
+}
+
+.admin-login-heading h2 {
+  margin: 0 0 8px;
+  color: #20232b;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.admin-login-heading p {
+  margin: 0;
+  color: #777d89;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-login-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-login-card form > label:not(.admin-show-password) {
+  margin-bottom: 9px;
+  color: #333743;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-login-card form > input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  margin-bottom: 21px;
+  box-sizing: border-box;
+  border: 1px solid #dfe2e8;
+  border-radius: 9px;
+  background: #fbfcfe;
+  color: #252525;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-login-card form > input:focus {
+  border-color: #f4b43f;
+  box-shadow: 0 0 0 3px rgba(255, 189, 74, 0.17);
+  background: #ffffff;
+}
+
+.admin-login-card form > input::placeholder {
+  color: #a0a5af;
+}
+
+.admin-password-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.admin-password-label label {
+  color: #333743;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-login-card form > input:nth-of-type(2) {
+  margin-bottom: 12px;
+}
+
+.admin-show-password {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  color: #666c78;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-show-password input {
+  accent-color: #ef4444;
+}
+
+.admin-login-button {
+  width: 100%;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 9px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgba(239, 68, 68, 0.2);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.admin-login-button:hover {
+  background: #d93636;
+  transform: translateY(-1px);
+}
+
+.admin-login-button:active {
+  transform: translateY(0);
+}
+
+.admin-login-error {
+  margin: 0 0 16px;
+  padding: 11px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-login-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f1f4;
+  color: #818692;
+  font-size: 11px;
+}
+
+.admin-login-security svg {
+  color: #25a56a;
+}
+
+.admin-login-footer {
+  position: absolute;
+  bottom: 18px;
+  left: 15px;
+  right: 15px;
+  text-align: center;
+  color: #9297a2;
+  font-size: 11px;
+}
+
+/* ===== Admin Dashboard ===== */
+
+.admin-dashboard {
+  min-height: 100vh;
+  display: flex;
+  background: #f5f6fa;
+  color: #252525;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.admin-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  padding: 28px 20px;
+  background: #171717;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.admin-sidebar h2 {
+  font-size: 21px;
+  margin: 0 0 35px;
+}
+
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-sidebar nav a {
+  color: #eeeeee;
+  text-decoration: none;
+  padding: 13px;
+  border-radius: 7px;
+}
+
+.admin-sidebar nav a:hover {
+  background: #333333;
+  color: #ffbd4a;
+}
+
+.admin-logout {
+  margin-top: auto;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  background: #ef4444;
+  color: white;
+  cursor: pointer;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+  overflow-x: auto;
+}
+
+.admin-header {
+  margin-bottom: 28px;
+}
+
+.admin-header h1 {
+  margin: 0 0 8px;
+}
+
+.admin-header p {
+  color: #6b7280;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.admin-stat-card {
+  padding: 22px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.admin-stat-card h3 {
+  font-size: 15px;
+  color: #6b7280;
+}
+
+.admin-stat-card p {
+  margin: 12px 0 0;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.admin-table-section {
+  margin-bottom: 30px;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+}
+
+.admin-table-section h2 {
+  margin-bottom: 20px;
+  font-size: 21px;
+}
+
+.admin-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #eeeeee;
+  white-space: nowrap;
+}
+
+.admin-table th {
+  background: #fafafa;
+}
+
+.admin-table td[colspan] {
+  padding: 28px;
+  text-align: center;
+  color: #6b7280;
+}
+
+@media (max-width: 900px) {
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-login-page {
+    padding: 24px 15px 60px;
+  }
+
+  .admin-login-card {
+    padding: 30px 23px 24px;
+    border-radius: 17px;
+  }
+
+  .admin-brand {
+    margin-bottom: 27px;
+  }
+
+  .admin-login-heading h2 {
+    font-size: 23px;
+  }
+
+  .admin-dashboard {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    gap: 15px;
+  }
+
+  .admin-sidebar h2 {
+    margin-bottom: 5px;
+  }
+
+  .admin-sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .admin-logout {
+    margin-top: 10px;
+  }
+
+  .admin-main {
+    padding: 18px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
+
+/* RentGo Admin Dashboard */
+.rentgo-admin {
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #172033;
+  font-family: Arial, sans-serif;
+}
+
+.rentgo-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 250px;
+  background: #fff;
+  border-right: 1px solid #e8ebf2;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 16px;
+  z-index: 20;
+}
+
+.rentgo-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 25px;
+  font-weight: 800;
+  padding: 0 9px 35px;
+}
+
+.rentgo-brand-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  background: #ffbd3f;
+  border-radius: 13px;
+  color: #151515;
+}
+
+.rentgo-brand-dot {
+  color: #ec4145;
+}
+
+.rentgo-nav-heading {
+  color: #9299a9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding-left: 12px;
+  margin-bottom: 12px;
+}
+
+.rentgo-nav {
+  display: grid;
+  gap: 7px;
+}
+
+.rentgo-nav-item,
+.rentgo-logout {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 13px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #687187;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rentgo-nav-item:hover,
+.rentgo-logout:hover {
+  background: #fff4e0;
+  color: #a96400;
+}
+
+.rentgo-nav-item.active {
+  background: #fff0d2;
+  color: #a75d00;
+  font-weight: 700;
+}
+
+.rentgo-sidebar-bottom {
+  margin-top: auto;
+}
+
+.rentgo-admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 16px 5px;
+  border-top: 1px solid #edf0f5;
+}
+
+.rentgo-avatar {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffbd3f;
+  font-weight: 800;
+}
+
+.rentgo-admin-profile strong,
+.rentgo-admin-profile span {
+  display: block;
+  font-size: 12px;
+}
+
+.rentgo-admin-profile span {
+  margin-top: 5px;
+  color: #858da0;
+}
+
+.rentgo-logout {
+  border-top: 1px solid #edf0f5;
+  border-radius: 0;
+  padding-top: 18px;
+}
+
+.rentgo-main {
+  min-height: 100vh;
+  margin-left: 250px;
+}
+
+.rentgo-topbar {
+  min-height: 100px;
+  background: #fff;
+  border-bottom: 1px solid #e9edf4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 34px;
+}
+
+.rentgo-topbar h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.rentgo-topbar p,
+.rentgo-section-title p,
+.rentgo-panel-heading p {
+  color: #858da0;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+.rentgo-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: #667087;
+}
+
+.rentgo-live-dot {
+  width: 9px;
+  height: 9px;
+  background: #22b573;
+  border-radius: 50%;
+}
+
+.rentgo-content {
+  padding: 30px 34px;
+}
+
+.rentgo-section-title {
+  margin-bottom: 24px;
+}
+
+.rentgo-section-title h2,
+.rentgo-panel-heading h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.rentgo-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.rentgo-stat-card,
+.rentgo-panel {
+  background: #fff;
+  border: 1px solid #e9edf4;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(28, 39, 65, 0.025);
+}
+
+.rentgo-stat-card {
+  padding: 21px;
+}
+
+.rentgo-stat-icon {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff0d2;
+  color: #b66c00;
+}
+
+.rentgo-stat-card p {
+  color: #70798d;
+  font-size: 13px;
+  margin: 18px 0 7px;
+}
+
+.rentgo-stat-card h3 {
+  font-size: 29px;
+  margin: 0 0 10px;
+}
+
+.rentgo-stat-card > span {
+  color: #8a92a4;
+  font-size: 11px;
+}
+
+.rentgo-panel {
+  padding: 24px;
+}
+
+.rentgo-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 23px;
+}
+
+.rentgo-secondary-button {
+  padding: 10px 15px;
+  background: #fff5e3;
+  border: 0;
+  border-radius: 8px;
+  color: #a96400;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rentgo-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.rentgo-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.rentgo-table th {
+  background: #f8f9fc;
+  color: #7b8498;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.rentgo-table th,
+.rentgo-table td {
+  padding: 15px 13px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 12px;
+}
+
+.rentgo-table td {
+  color: #505b70;
+}
+
+.rentgo-status {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #fff0d2;
+  color: #a96400;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rentgo-table .status-confirmed,
+.rentgo-table .status-completed {
+  background: #ddf7e9;
+  color: #14794a;
+}
+
+.rentgo-table .status-cancelled,
+.rentgo-table .status-canceled {
+  background: #ffe4e4;
+  color: #c83232;
+}
+
+.rentgo-table-message {
+  text-align: center;
+  color: #858da0;
+  padding: 35px 12px;
+  font-size: 14px;
+}
+
+.rentgo-error {
+  padding: 13px 16px;
+  background: #fff0f0;
+  color: #bd3030;
+  border-radius: 9px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+.rentgo-coming-soon {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.rentgo-coming-soon h2,
+.rentgo-coming-soon p {
+  margin: 0;
+}
+
+.rentgo-coming-soon p {
+  color: #858da0;
+  font-size: 13px;
+}
+
+.rentgo-menu-toggle,
+.rentgo-mobile-close,
+.rentgo-sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 1150px) {
+  .rentgo-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .rentgo-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .rentgo-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .rentgo-main {
+    margin-left: 0;
+  }
+
+  .rentgo-topbar {
+    padding: 18px;
+    justify-content: flex-start;
+  }
+
+  .rentgo-topbar h1 {
+    font-size: 20px;
+  }
+
+  .rentgo-topbar p {
+    max-width: 230px;
+    line-height: 1.5;
+  }
+
+  .rentgo-topbar-right {
+    display: none;
+  }
+
+  .rentgo-menu-toggle {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 0;
+    background: #fff3dd;
+    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .rentgo-mobile-close {
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+  }
+
+  .rentgo-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    border: 0;
+    background: rgba(15, 23, 42, 0.4);
+  }
+
+  .rentgo-content {
+    padding: 22px 16px;
+  }
+
+  .rentgo-stats-grid {
+    gap: 12px;
+  }
+
+  .rentgo-stat-card {
+    padding: 15px;
+  }
+
+  .rentgo-stat-card h3 {
+    font-size: 25px;
+  }
+
+  .rentgo-panel {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 390px) {
+  .rentgo-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
+/* Fix dashboard section heading and refresh alignment */
+.rentgo-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rentgo-section-title h2 {
+  margin: 0;
+}
+
+.rentgo-section-title .rentgo-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+/* Website Management quick links */
+.rentgo-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rentgo-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  padding: 15px 16px;
+  border: 1px solid #e7eaf1;
+  border-radius: 11px;
+  background: #fff;
+  color: #374151;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, transform 0.2s ease;
+}
+
+.rentgo-quick-link:hover {
+  background: #fff7e8;
+  border-color: #ffc75c;
+  color: #a96400;
+  transform: translateY(-2px);
+}
+
+.rentgo-quick-link > svg:first-child {
+  flex-shrink: 0;
+  color: #b77913;
+}
+
+.rentgo-quick-link > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.rentgo-quick-link > svg:last-child {
+  flex-shrink: 0;
+  color: #9299a9;
+}
+
+.rentgo-quick-panel {
+  margin-top: 22px;
+}
+
+.rentgo-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rentgo-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #fff3df;
+  color: #a96400;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.rentgo-secondary-button:hover {
+  background: #ffe8bd;
+}
+
+.rentgo-secondary-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.rentgo-feature-note {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #fff3df;
+  color: #a96400;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .rentgo-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .rentgo-quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rentgo-section-title {
+    align-items: flex-start;
+  }
+
+  .rentgo-panel-heading {
+    align-items: flex-start;
+  }
+}
+
+
+.rentgo-testimonial-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rentgo-testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rentgo-testimonial-grid label,
+.rentgo-testimonial-image-path {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rentgo-testimonial-grid input,
+.rentgo-testimonial-grid select,
+.rentgo-testimonial-grid textarea,
+.rentgo-testimonial-image-path input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d9dee8;
+  border-radius: 8px;
+  background: #fff;
+  color: #202938;
+  font: inherit;
+}
+
+.rentgo-testimonial-grid textarea {
+  resize: vertical;
+}
+
+.rentgo-testimonial-review {
+  grid-column: 1 / -1;
+}
+
+.rentgo-testimonial-grid small {
+  color: #697386;
+  font-weight: 400;
+}
+
+.rentgo-testimonial-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #586174;
+  font-size: 13px;
+}
+
+.rentgo-testimonial-image-preview img,
+.rentgo-testimonial-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.rentgo-testimonial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rentgo-testimonial-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rentgo-testimonial-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e5e9f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.rentgo-testimonial-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rentgo-testimonial-customer h3 {
+  margin: 0 0 5px;
+}
+
+.rentgo-testimonial-customer p {
+  margin: 0 0 5px;
+  color: #687386;
+}
+
+.rentgo-testimonial-stars {
+  color: #f3a623;
+  letter-spacing: 2px;
+}
+
+.rentgo-testimonial-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #edf1fa;
+  color: #344f91;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.rentgo-testimonial-review-text {
+  margin: 18px 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.rentgo-testimonial-delete {
+  padding: 10px 15px;
+  border: 1px solid #f0c9c9;
+  border-radius: 8px;
+  background: #fff1f1;
+  color: #b42318;
+  cursor: pointer;
+}
+
+.rentgo-testimonial-delete:hover {
+  background: #ffe2e2;
+}
+
+.rentgo-success {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #b7e4c7;
+  border-radius: 8px;
+  background: #edf9f0;
+  color: #176534;
+}
+
+@media (max-width: 700px) {
+  .rentgo-testimonial-grid,
+  .rentgo-testimonial-list {
+    grid-template-columns: 1fr;
+  }
+
+  .rentgo-testimonial-review {
+    grid-column: auto;
+  }
+}
+
+
+
+
+.rentgo-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.rentgo-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rentgo-contact-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rentgo-contact-grid input,
+.rentgo-contact-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #202938;
+  font: inherit;
+}
+
+.rentgo-contact-grid textarea {
+  resize: vertical;
+}
+
+.rentgo-contact-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .rentgo-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rentgo-contact-full {
+    grid-column: auto;
+  }
+}
+
+
+/* Sidebar scrolling fix */
+.admin-sidebar {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Scrollbar styling */
+.admin-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
