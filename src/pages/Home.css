@@ -721,3 +721,68 @@
     max-width: 500px;
   }
 }
+
+
+.taxi-booking-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.taxi-booking-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.taxi-booking-field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.taxi-booking-field input,
+.taxi-booking-field textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e3e3e3;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.taxi-booking-field input {
+  height: 50px;
+}
+
+.taxi-booking-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.taxi-booking-field input:focus,
+.taxi-booking-field textarea:focus {
+  border-color: #e5a900;
+}
+
+.taxi-booking-full {
+  grid-column: 1 / -1;
+}
+
+.taxi-booking-submit {
+  margin-top: 20px;
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+  .taxi-booking-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .taxi-booking-full {
+    grid-column: auto;
+  }
+}

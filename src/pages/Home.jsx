@@ -20,8 +20,9 @@ export default function Home() {
     phone: "",
     pickup_location: "",
     drop_location: "",
-    pickup_date: "",
-    vehicle_type: "Sedan",
+    travel_date: "",
+    travel_time: "",
+    message: "",
   });
 
   useEffect(() => {
@@ -163,84 +164,99 @@ export default function Home() {
 
             <form onSubmit={handleSubmit}>
 
-              <div className="taxi-booking-field">
-                <label>Your Name</label>
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Enter your name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
+              <div className="taxi-booking-form-grid">
 
-              <div className="taxi-booking-field">
-                <label>Phone Number</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="Enter phone number"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  pattern="[0-9+\-\s]{10,15}"
-                  required
-                />
-              </div>
-
-              <div className="taxi-booking-field">
-                <label>Pickup Location</label>
-                <input
-                  type="text"
-                  name="pickup_location"
-                  placeholder="Enter pickup location"
-                  value={formData.pickup_location}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-{/* 
-              <div className="taxi-booking-field">
-                <label>Drop Location</label>
-                <input
-                  type="text"
-                  name="drop_location"
-                  placeholder="Enter drop location"
-                  value={formData.drop_location}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="taxi-booking-row">
-
+                {/* Name */}
                 <div className="taxi-booking-field">
-                  <label>Pickup Date</label>
+                  <label>Your Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter your name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* Phone */}
+                <div className="taxi-booking-field">
+                  <label>Phone Number</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder="Enter phone number"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    pattern="[0-9+\-\s]{10,15}"
+                    required
+                  />
+                </div>
+
+                {/* Pickup Location */}
+                <div className="taxi-booking-field">
+                  <label>Pickup Location</label>
+                  <input
+                    type="text"
+                    name="pickup_location"
+                    placeholder="Enter pickup location"
+                    value={formData.pickup_location}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* Drop Location */}
+                <div className="taxi-booking-field">
+                  <label>Drop Location</label>
+                  <input
+                    type="text"
+                    name="drop_location"
+                    placeholder="Enter drop location"
+                    value={formData.drop_location}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* Date */}
+                <div className="taxi-booking-field">
+                  <label>Travel Date</label>
                   <input
                     type="date"
-                    name="pickup_date"
-                    value={formData.pickup_date}
+                    name="travel_date"
+                    value={formData.travel_date}
                     onChange={handleChange}
                     min={new Date().toISOString().split("T")[0]}
                     required
                   />
                 </div>
 
+                {/* Time */}
                 <div className="taxi-booking-field">
-                  <label>Vehicle Type</label>
-                  <select
-                    name="vehicle_type"
-                    value={formData.vehicle_type}
+                  <label>Pickup Time</label>
+                  <input
+                    type="time"
+                    name="travel_time"
+                    value={formData.travel_time}
                     onChange={handleChange}
-                  >
-                    <option value="Sedan">Sedan</option>
-                    <option value="SUV">SUV</option>
-                    <option value="Hatchback">Hatchback</option>
-                    <option value="Tempo Traveller">Tempo Traveller</option>
-                  </select>
+                    required
+                  />
                 </div>
 
-              </div> */}
+                {/* Message Full Width */}
+                <div className="taxi-booking-field taxi-booking-full">
+                  <label>Your Message</label>
+                  <textarea
+                    name="message"
+                    placeholder="Enter your message..."
+                    rows="4"
+                    value={formData.message}
+                    onChange={handleChange}
+                  />
+                </div>
+
+              </div>
 
               <button type="submit" className="taxi-booking-submit">
                 Book Your Taxi <span>→</span>
