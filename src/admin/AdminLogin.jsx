@@ -4,6 +4,10 @@ import { useNavigate } from "react-router-dom";
 import { CarFront, ShieldCheck, ArrowRight } from "lucide-react";
 import "./Admin.css";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.DEV ? "http://localhost:5001" : "");
+
 export default function AdminLogin() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -17,7 +21,7 @@ export default function AdminLogin() {
 
     try {
       const response = await fetch(
-        "http://localhost:5001/api/admin/login",
+        `${API_URL}/api/admin/login`,
         {
           method: "POST",
           headers: {

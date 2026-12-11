@@ -7,7 +7,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "./Testimonials.css";
 
-const API_URL = "http://localhost:5001";
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
 export default function Testimonials() {
   const [testimonials, setTestimonials] = useState([]);

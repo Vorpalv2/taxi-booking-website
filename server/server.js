@@ -10,11 +10,17 @@ import pool from "./db.js";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import { fileURLToPath } from "url";
 dotenv.config();
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+app.set("trust proxy", 1);
+
 // Banner image upload configuration
-const uploadDir = path.join(process.cwd(), "uploads");
+const uploadDir = process.env.VERCEL
+  ? path.join("/tmp", "uploads")
+  : path.join(__dirname, "uploads");
 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
@@ -61,9 +67,32 @@ const upload = multer({
 
 app.use(helmet());
 
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const vercelOrigins = [
+        process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
+        process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
+        process.env.VERCEL_PROJECT_PRODUCTION_URL &&
+          `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
+      ].filter(Boolean);
+
+      if (
+        allowedOrigins.includes(origin) ||
+        vercelOrigins.includes(origin) ||
+        (process.env.VERCEL && origin.endsWith(".vercel.app"))
+      ) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
   })
 );
 
@@ -2097,6 +2126,10 @@ app.put(
 
 const PORT = Number(process.env.PORT || 5000);
 
-app.listen(PORT, () => {
-  console.log(`Backend running at http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Backend running at http://localhost:${PORT}`);
+  });
+}
+
+export default app;
