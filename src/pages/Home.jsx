@@ -7,6 +7,7 @@ import Services from "./Services";
 import Taxis from "./Taxis";
 import FAQContact from "./FAQContact";
 import Testimonials from "./Testimonials";
+import { Link } from "react-router-dom";
 
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
@@ -137,13 +138,13 @@ export default function Home() {
             </p>
 
             <div className="taxi-hero-buttons">
-              <a href="#taxi-booking" className="taxi-main-btn">
-                Book Your Taxi <span>↗</span>
-              </a>
+              <Link to="/contact" className="taxi-main-btn">
+                Contact Us <span>↗</span>
+              </Link>
 
-              <a href="#services" className="taxi-secondary-btn">
+              <Link to="/services" className="taxi-secondary-btn">
                 Explore Our Services
-              </a>
+              </Link>
             </div>
 
             <div className="taxi-travel-points">

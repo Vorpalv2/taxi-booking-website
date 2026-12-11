@@ -154,18 +154,24 @@ export default function Footer() {
                 <div className="harshu-footer-line"></div>
 
                 <ul>
-                  {navigationLinks.map((item) => (
-                    <li key={item.path}>
-                      <Link to={item.path}>{item.label}</Link>
-                    </li>
-                  ))}
-
                   <li>
-                    <Link to="/services">Our Services</Link>
+                    <Link to="/">Home</Link>
                   </li>
 
                   <li>
-                    <Link to="/taxi">Our Taxis</Link>
+                    <Link to="/about">About</Link>
+                  </li>
+
+                  <li>
+                    <Link to="/services">Services</Link>
+                  </li>
+
+                  <li>
+                    <Link to="/taxi">Taxi</Link>
+                  </li>
+
+                  <li>
+                    <Link to="/contact">Contact Us</Link>
                   </li>
                 </ul>
               </div>
@@ -240,10 +246,10 @@ export default function Footer() {
               ))}
             </div>
 
-            <div className="harshu-footer-legal">
+            {/* <div className="harshu-footer-legal">
               <Link to="/privacy-policy">Privacy Policy</Link>
               <Link to="/terms">Terms &amp; Conditions</Link>
-            </div>
+            </div> */}
 
           </div>
         </div>
