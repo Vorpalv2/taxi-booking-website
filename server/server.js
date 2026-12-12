@@ -1948,7 +1948,11 @@ app.put(
    CONTACT US APIs
 ===================================== */
 
-// PUBLIC: Website par contact details load karna
+
+// ==========================================
+// PUBLIC: GET CONTACT DETAILS
+// ==========================================
+
 app.get("/api/contact", async (req, res) => {
   try {
     const result = await pool.query(
@@ -1959,8 +1963,9 @@ app.get("/api/contact", async (req, res) => {
       success: true,
       contact: result.rows[0] || null,
     });
+
   } catch (error) {
-    console.error("Get contact details error:", error.message);
+    console.error("Get contact details error:", error);
 
     res.status(500).json({
       success: false,
@@ -1969,56 +1974,115 @@ app.get("/api/contact", async (req, res) => {
   }
 });
 
-// ADMIN: Contact details load karna
-app.get("/api/admin/contact", verifyAdmin, async (req, res) => {
-  try {
-    const result = await pool.query(
-      "SELECT * FROM public.contact_settings WHERE id = 1"
-    );
 
-    res.json({
-      success: true,
-      contact: result.rows[0] || null,
-    });
-  } catch (error) {
-    console.error("Admin get contact error:", error.message);
+// ==========================================
+// ADMIN: GET CONTACT DETAILS
+// ==========================================
 
-    res.status(500).json({
-      success: false,
-      message: "Failed to load contact details.",
-    });
+app.get(
+  "/api/admin/contact",
+  verifyAdmin,
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        "SELECT * FROM public.contact_settings WHERE id = 1"
+      );
+
+      res.json({
+        success: true,
+        contact: result.rows[0] || null,
+      });
+
+    } catch (error) {
+      console.error("Admin get contact error:", error);
+
+      res.status(500).json({
+        success: false,
+        message: "Failed to load contact details.",
+      });
+    }
   }
-});
+);
 
-// ADMIN: Contact details save/update karna
 
+// ==========================================
+// ADMIN: UPDATE CONTACT DETAILS
+// ==========================================
 
 app.put(
   "/api/admin/contact",
   verifyAdmin,
   upload.single("logo"),
   async (req, res) => {
+
     let uploadedFile = null;
 
     try {
-      const {
-        company_name = "RentGo",
-        company_description = "",
-        phone1 = "",
-        phone2 = "",
-        email = "",
-        address = "",
-        google_map_url = "",
-        facebook_url = "",
-        instagram_url = "",
-        youtube_url = "",
-        linkedin_url = "",
-        x_url = "",
-        remove_logo = "",
-      } = req.body;
 
-      if (!company_name.trim()) {
-        if (req.file) fs.unlinkSync(req.file.path);
+      // Get form data safely
+      const company_name = String(
+        req.body.company_name || ""
+      ).trim();
+
+      const company_description =
+        req.body.company_description || "";
+
+      const phone1 = req.body.phone1 || "";
+      const phone2 = req.body.phone2 || "";
+      const email = req.body.email || "";
+      const address = req.body.address || "";
+
+      const google_map_url =
+        req.body.google_map_url || "";
+
+      const facebook_url =
+        req.body.facebook_url || "";
+
+      const instagram_url =
+        req.body.instagram_url || "";
+
+      const youtube_url =
+        req.body.youtube_url || "";
+
+      const linkedin_url =
+        req.body.linkedin_url || "";
+
+      const x_url =
+        req.body.x_url || "";
+
+      const remove_logo =
+        req.body.remove_logo || "";
+
+      // Debug submitted data
+      console.log("========== CONTACT FORM DATA ==========");
+
+      console.log({
+        company_name,
+        company_description,
+        phone1,
+        phone2,
+        email,
+        address,
+        google_map_url,
+        facebook_url,
+        instagram_url,
+        youtube_url,
+        linkedin_url,
+        x_url,
+        remove_logo,
+      });
+
+      console.log(
+        "Uploaded Logo:",
+        req.file ? req.file.filename : "No new logo"
+      );
+
+      // Validate company name
+      if (!company_name) {
+
+        if (req.file && fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
 
         return res.status(400).json({
           success: false,
@@ -2028,6 +2092,7 @@ app.put(
 
       uploadedFile = req.file?.path || null;
 
+      // Get old logo
       const oldContact = await pool.query(
         "SELECT logo FROM public.contact_settings WHERE id = 1"
       );
@@ -2036,41 +2101,78 @@ app.put(
 
       let logo = oldLogo;
 
+      // New logo uploaded
       if (req.file) {
         logo = `/uploads/${req.file.filename}`;
-      } else if (remove_logo === "true") {
+      }
+
+      // Remove existing logo
+      else if (remove_logo === "true") {
         logo = "";
       }
 
+      // Save all contact details
       const result = await pool.query(
-        `INSERT INTO public.contact_settings (
-          id, company_name, company_description,
-          phone1, phone2, email, address, google_map_url,
-          facebook_url, instagram_url, youtube_url,
-          linkedin_url, x_url, logo, updated_at
+        `
+        INSERT INTO public.contact_settings (
+          id,
+          company_name,
+          company_description,
+          phone1,
+          phone2,
+          email,
+          address,
+          google_map_url,
+          facebook_url,
+          instagram_url,
+          youtube_url,
+          linkedin_url,
+          x_url,
+          logo,
+          updated_at
         )
         VALUES (
-          1, $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12, $13, NOW()
+          1,
+          $1,
+          $2,
+          $3,
+          $4,
+          $5,
+          $6,
+          $7,
+          $8,
+          $9,
+          $10,
+          $11,
+          $12,
+          $13,
+          NOW()
         )
-        ON CONFLICT (id) DO UPDATE SET
+
+        ON CONFLICT (id)
+        DO UPDATE SET
+
           company_name = EXCLUDED.company_name,
           company_description = EXCLUDED.company_description,
           phone1 = EXCLUDED.phone1,
           phone2 = EXCLUDED.phone2,
           email = EXCLUDED.email,
           address = EXCLUDED.address,
+
           google_map_url = EXCLUDED.google_map_url,
           facebook_url = EXCLUDED.facebook_url,
           instagram_url = EXCLUDED.instagram_url,
           youtube_url = EXCLUDED.youtube_url,
           linkedin_url = EXCLUDED.linkedin_url,
           x_url = EXCLUDED.x_url,
+
           logo = EXCLUDED.logo,
           updated_at = NOW()
-        RETURNING *`,
+
+        RETURNING *
+        `,
         [
-          company_name.trim(),
+          company_name,
           company_description,
           phone1,
           phone2,
@@ -2086,12 +2188,13 @@ app.put(
         ]
       );
 
-      // Purana logo tabhi delete hoga jab naya database mein save ho jaye
+      // Delete old logo only after successful DB update
       if (
         oldLogo &&
         oldLogo !== logo &&
         oldLogo.startsWith("/uploads/")
       ) {
+
         const oldFilePath = path.join(
           uploadDir,
           path.basename(oldLogo)
@@ -2102,6 +2205,10 @@ app.put(
         }
       }
 
+      // Debug database response
+      console.log("========== CONTACT DATABASE RESULT ==========");
+      console.log(result.rows[0]);
+
       return res.json({
         success: true,
         message: "Contact details saved successfully.",
@@ -2109,19 +2216,517 @@ app.put(
       });
 
     } catch (error) {
-      console.error("Update contact details error:", error.message);
 
+      console.error(
+        "Update contact details error:",
+        error
+      );
+
+      // Delete newly uploaded file if DB operation failed
+      if (
+        uploadedFile &&
+        fs.existsSync(uploadedFile)
+      ) {
+        fs.unlinkSync(uploadedFile);
+      }
+
+      return res.status(500).json({
+        success: false,
+        message: error.message || "Failed to save contact details.",
+      });
+    }
+  }
+);
+
+
+
+/* =====================================
+   GALLERY APIs
+===================================== */
+
+// PUBLIC: Get active gallery images
+app.get("/api/gallery/active", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, image_path, is_active
+       FROM public.gallery
+       WHERE is_active = TRUE
+       ORDER BY id DESC`
+    );
+
+    return res.json({
+      success: true,
+      gallery: result.rows,
+    });
+  } catch (error) {
+    console.error("Get gallery error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load gallery images.",
+    });
+  }
+});
+
+
+// ADMIN: Get all gallery images
+app.get("/api/admin/gallery", verifyAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, image_path, is_active, created_at
+       FROM public.gallery
+       ORDER BY id DESC`
+    );
+
+    return res.json({
+      success: true,
+      gallery: result.rows,
+    });
+  } catch (error) {
+    console.error("Admin gallery error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load gallery.",
+    });
+  }
+});
+
+
+// ADMIN: Upload and add gallery image
+app.post(
+  "/api/admin/gallery",
+  verifyAdmin,
+  upload.single("image"),
+  async (req, res) => {
+    let uploadedFile = null;
+
+    try {
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "Please select an image.",
+        });
+      }
+
+      uploadedFile = req.file.path;
+
+      const imagePath = `/uploads/${req.file.filename}`;
+
+      const isActive =
+        req.body.is_active === undefined
+          ? true
+          : req.body.is_active === "true";
+
+      const result = await pool.query(
+        `INSERT INTO public.gallery
+         (image_path, is_active)
+         VALUES ($1, $2)
+         RETURNING *`,
+        [imagePath, isActive]
+      );
+
+      return res.status(201).json({
+        success: true,
+        message: "Gallery image uploaded successfully.",
+        gallery: result.rows[0],
+      });
+    } catch (error) {
+      console.error("Add gallery error:", error.message);
+
+      // Remove uploaded file if database insert fails
       if (uploadedFile && fs.existsSync(uploadedFile)) {
         fs.unlinkSync(uploadedFile);
       }
 
       return res.status(500).json({
         success: false,
-        message: "Failed to save contact details.",
+        message: "Unable to upload gallery image.",
       });
     }
   }
 );
+
+
+// ADMIN: Activate / Deactivate gallery image
+app.put("/api/admin/gallery/:id", verifyAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const { is_active } = req.body;
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid gallery image ID.",
+      });
+    }
+
+    if (typeof is_active !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid active status.",
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE public.gallery
+       SET is_active = $1,
+           updated_at = NOW()
+       WHERE id = $2
+       RETURNING *`,
+      [is_active, id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Gallery image not found.",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Gallery status updated successfully.",
+      gallery: result.rows[0],
+    });
+  } catch (error) {
+    console.error("Update gallery error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update gallery status.",
+    });
+  }
+});
+
+
+// ADMIN: Delete gallery image
+app.delete("/api/admin/gallery/:id", verifyAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid gallery image ID.",
+      });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM public.gallery
+       WHERE id = $1
+       RETURNING id, image_path`,
+      [id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Gallery image not found.",
+      });
+    }
+
+    const imagePath = result.rows[0].image_path;
+
+    // Delete only files stored in the uploads folder
+    if (imagePath && imagePath.startsWith("/uploads/")) {
+      const filename = path.basename(imagePath);
+      const filePath = path.join(uploadDir, filename);
+
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: "Gallery image deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete gallery error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete gallery image.",
+    });
+  }
+});
+
+
+
+
+/* =====================================
+   OUR ROUTES APIs
+===================================== */
+
+// PUBLIC: Get all active routes
+app.get("/api/routes", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, title, slug, image_path, description
+       FROM public.routes
+       WHERE is_active = TRUE
+       ORDER BY id DESC`
+    );
+
+    res.json({
+      success: true,
+      routes: result.rows,
+    });
+  } catch (error) {
+    console.error("Get routes error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Failed to load routes.",
+    });
+  }
+});
+
+// PUBLIC: Get single route details by slug
+app.get("/api/routes/:slug", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, title, slug, image_path, description
+       FROM public.routes
+       WHERE slug = $1 AND is_active = TRUE
+       LIMIT 1`,
+      [req.params.slug]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Route not found.",
+      });
+    }
+
+    res.json({
+      success: true,
+      route: result.rows[0],
+    });
+  } catch (error) {
+    console.error("Get route details error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Failed to load route details.",
+    });
+  }
+});
+
+// ADMIN: Get all routes
+app.get("/api/admin/routes", verifyAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT * FROM public.routes
+       ORDER BY id DESC`
+    );
+
+    res.json({
+      success: true,
+      routes: result.rows,
+    });
+  } catch (error) {
+    console.error("Admin routes error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Failed to load routes.",
+    });
+  }
+});
+
+// ADMIN: Upload route image
+app.post(
+  "/api/admin/routes/upload",
+  verifyAdmin,
+  upload.single("image"),
+  (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select an image.",
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      image_path: `/uploads/${req.file.filename}`,
+      message: "Route image uploaded successfully.",
+    });
+  }
+);
+
+// ADMIN: Add new route
+app.post("/api/admin/routes", verifyAdmin, async (req, res) => {
+  try {
+    const {
+      title,
+      slug,
+      image_path,
+      description = "",
+      is_active = true,
+    } = req.body;
+
+    if (!title?.trim() || !slug?.trim() || !image_path?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Title, slug and image are required.",
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO public.routes
+       (title, slug, image_path, description, is_active)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [
+        title.trim(),
+        slug.trim().toLowerCase(),
+        image_path.trim(),
+        description,
+        is_active === true,
+      ]
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Route added successfully.",
+      route: result.rows[0],
+    });
+  } catch (error) {
+    console.error("Add route error:", error.message);
+
+    res.status(error.code === "23505" ? 409 : 500).json({
+      success: false,
+      message:
+        error.code === "23505"
+          ? "This route URL already exists."
+          : "Failed to add route.",
+    });
+  }
+});
+
+// ADMIN: Update route
+app.put("/api/admin/routes/:id", verifyAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const {
+      title,
+      slug,
+      image_path,
+      description = "",
+      is_active = true,
+    } = req.body;
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid route ID.",
+      });
+    }
+
+    if (!title?.trim() || !slug?.trim() || !image_path?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Title, slug and image are required.",
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE public.routes
+       SET title = $1,
+           slug = $2,
+           image_path = $3,
+           description = $4,
+           is_active = $5,
+           updated_at = NOW()
+       WHERE id = $6
+       RETURNING *`,
+      [
+        title.trim(),
+        slug.trim().toLowerCase(),
+        image_path.trim(),
+        description,
+        is_active === true,
+        id,
+      ]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Route not found.",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Route updated successfully.",
+      route: result.rows[0],
+    });
+  } catch (error) {
+    console.error("Update route error:", error.message);
+
+    res.status(error.code === "23505" ? 409 : 500).json({
+      success: false,
+      message:
+        error.code === "23505"
+          ? "This route URL already exists."
+          : "Failed to update route.",
+    });
+  }
+});
+
+// ADMIN: Delete route
+app.delete("/api/admin/routes/:id", verifyAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid route ID.",
+      });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM public.routes
+       WHERE id = $1
+       RETURNING id, image_path`,
+      [id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Route not found.",
+      });
+    }
+
+    const imagePath = result.rows[0].image_path;
+
+    if (imagePath?.startsWith("/uploads/")) {
+      const filePath = path.join(
+        uploadDir,
+        path.basename(imagePath)
+      );
+
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
+
+    res.json({
+      success: true,
+      message: "Route deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete route error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Failed to delete route.",
+    });
+  }
+});
 
 
 const PORT = Number(process.env.PORT || 5000);

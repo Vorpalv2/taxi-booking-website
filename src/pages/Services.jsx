@@ -63,15 +63,17 @@ export default function Services() {
       <div className="taxi-services-container">
 
        <div className="taxi-services-heading">
-  <span className="taxi-services-tag">
-    OUR SERVICES
-  </span>
+ <span className="taxi-services-tag">
+  TRAVEL WITH COMFORT
+</span>
 
-  <h2>Our Services</h2>
+<h2>Our Services</h2>
 
-  <p>
-    Explore our reliable taxi and travel services for every journey.
-  </p>
+<p>
+  Discover reliable and affordable taxi services with Harshu Tour and Travels.
+  From local city rides and outstation trips to airport transfers and
+  one-way journeys, we make every trip safe, comfortable and hassle-free.
+</p>
 </div>
 
         <div className="taxi-services-grid">

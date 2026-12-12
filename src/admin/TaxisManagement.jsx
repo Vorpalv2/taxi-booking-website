@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import "./TaxisManagement.css";
 
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
@@ -17,28 +18,16 @@ const emptyTaxi = {
   seat_capacity: "",
 };
 
-const inputStyle = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "11px 12px",
-  border: "1px solid #ccc",
-  borderRadius: "6px",
-  fontSize: "15px",
-};
-
-const labelStyle = {
-  display: "block",
-  marginBottom: "7px",
-  fontWeight: 600,
-};
-
 export default function TaxisManagement() {
   const [taxis, setTaxis] = useState([]);
   const [form, setForm] = useState(emptyTaxi);
   const [editingId, setEditingId] = useState(null);
   const [imageFile, setImageFile] = useState(null);
+  const [preview, setPreview] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -51,6 +40,7 @@ export default function TaxisManagement() {
     return path;
   };
 
+  // Load taxis
   const loadTaxis = async () => {
     setLoading(true);
     setError("");
@@ -74,7 +64,8 @@ export default function TaxisManagement() {
         throw new Error(data.message || "Taxis load nahi hui.");
       }
 
-      setTaxis(data.taxis || []);
+      setTaxis(Array.isArray(data.taxis) ? data.taxis : []);
+
     } catch (err) {
       setError(err.message || "Backend se connect nahi ho paya.");
     } finally {
@@ -86,6 +77,7 @@ export default function TaxisManagement() {
     loadTaxis();
   }, []);
 
+  // Form changes
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -95,6 +87,7 @@ export default function TaxisManagement() {
     }));
   };
 
+  // Image selection
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
 
@@ -119,14 +112,17 @@ export default function TaxisManagement() {
     }
 
     setImageFile(file);
+    setPreview(URL.createObjectURL(file));
     setError("");
     setMessage("");
   };
 
+  // Reset form
   const resetForm = () => {
     setForm(emptyTaxi);
     setEditingId(null);
     setImageFile(null);
+    setPreview("");
     setError("");
     setMessage("");
 
@@ -134,6 +130,7 @@ export default function TaxisManagement() {
     if (fileInput) fileInput.value = "";
   };
 
+  // Edit taxi
   const handleEdit = (taxi) => {
     setForm({
       name: taxi.name || "",
@@ -151,14 +148,20 @@ export default function TaxisManagement() {
 
     setEditingId(taxi.id);
     setImageFile(null);
+    setPreview("");
     setError("");
     setMessage("");
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
 
+  // Add / Update taxi
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     setSaving(true);
     setError("");
     setMessage("");
@@ -172,6 +175,7 @@ export default function TaxisManagement() {
 
       let imagePath = form.image;
 
+      // Upload image
       if (imageFile) {
         const uploadForm = new FormData();
         uploadForm.append("image", imageFile);
@@ -237,6 +241,7 @@ export default function TaxisManagement() {
 
       resetForm();
       await loadTaxis();
+
     } catch (err) {
       setError(err.message || "Kuch problem aayi.");
     } finally {
@@ -244,6 +249,7 @@ export default function TaxisManagement() {
     }
   };
 
+  // Delete taxi
   const handleDelete = async (id) => {
     if (!window.confirm("Kya aap ye taxi delete karna chahte hain?")) {
       return;
@@ -275,430 +281,490 @@ export default function TaxisManagement() {
         throw new Error(data.message || "Taxi delete nahi hui.");
       }
 
-      if (editingId === id) resetForm();
+      if (editingId === id) {
+        resetForm();
+      }
 
       setMessage("Taxi successfully delete ho gayi!");
+
       await loadTaxis();
+
     } catch (err) {
       setError(err.message || "Taxi delete nahi ho payi.");
     }
   };
 
+  // Loading
   if (loading) {
-    return <div style={{ padding: "24px" }}>Loading taxis...</div>;
+    return (
+      <div className="tm-loading">
+        <div className="tm-spinner"></div>
+        <p>Loading taxis...</p>
+      </div>
+    );
   }
 
   return (
-    <div
-      style={{
-        maxWidth: "1100px",
-        margin: "0 auto",
-        padding: "24px",
-        background: "#fff",
-        borderRadius: "10px",
-      }}
-    >
-      <h2>Our Taxis Management</h2>
+    <div className="tm-container">
 
-      <p style={{ color: "#666", marginBottom: "24px" }}>
-        Taxi ki details aur images yahan se manage karein.
-      </p>
+      {/* Page Header */}
+      <div className="tm-page-header">
+        <div>
+          <span className="tm-eyebrow">VEHICLE MANAGEMENT</span>
+          <h2>Our Taxis</h2>
+          <p>Manage your taxi fleet, pricing and vehicle details.</p>
+        </div>
 
+        <div className="tm-header-right">
+          <span className="tm-online-dot"></span>
+          Admin Portal
+        </div>
+      </div>
+
+      {/* Messages */}
       {message && (
-        <div
-          role="status"
-          style={{
-            padding: "12px",
-            marginBottom: "16px",
-            background: "#e8f7ec",
-            color: "#176b2c",
-            borderRadius: "6px",
-          }}
-        >
+        <div className="tm-alert tm-success" role="status">
+          <span>✓</span>
           {message}
+          <button onClick={() => setMessage("")}>×</button>
         </div>
       )}
 
       {error && (
-        <div
-          role="alert"
-          style={{
-            padding: "12px",
-            marginBottom: "16px",
-            background: "#fdecec",
-            color: "#a12626",
-            borderRadius: "6px",
-          }}
-        >
+        <div className="tm-alert tm-error" role="alert">
+          <span>!</span>
           {error}
+          <button onClick={() => setError("")}>×</button>
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          padding: "20px",
-          marginBottom: "30px",
-          border: "1px solid #ddd",
-          borderRadius: "8px",
-        }}
-      >
-        <h3>{editingId ? "Edit Taxi" : "Add New Taxi"}</h3>
+      {/* Statistics */}
+      <div className="tm-stats-grid">
 
-        <div style={{ marginBottom: "16px" }}>
-          <label htmlFor="taxi-name" style={labelStyle}>
-            Taxi Name
-          </label>
-          <input
-            id="taxi-name"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            required
-            maxLength={255}
-            style={inputStyle}
-            placeholder="Enter taxi name"
-          />
-        </div>
-
-        <div style={{ marginBottom: "16px" }}>
-          <label htmlFor="taxi-category" style={labelStyle}>
-            Category
-          </label>
-          <input
-            id="taxi-category"
-            name="category"
-            value={form.category}
-            onChange={handleChange}
-            maxLength={150}
-            style={inputStyle}
-            placeholder="e.g. Airport Transfer"
-          />
-        </div>
-
-        <div style={{ marginBottom: "16px" }}>
-          <label htmlFor="taxi-description" style={labelStyle}>
-            Description
-          </label>
-          <textarea
-            id="taxi-description"
-            name="description"
-            value={form.description}
-            onChange={handleChange}
-            rows={4}
-            style={{ ...inputStyle, resize: "vertical" }}
-            placeholder="Enter taxi description"
-          />
-        </div>
-
-        {/* Pricing Fields */}
-        <h3>Taxi Pricing Details</h3>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: "16px",
-            marginBottom: "16px",
-          }}
-        >
+        <div className="tm-stat-card">
+          <div className="tm-stat-icon purple">🚕</div>
           <div>
-            <label htmlFor="one-way-price" style={labelStyle}>
-              One Way Price (₹/km)
-            </label>
-            <input
-              id="one-way-price"
-              type="number"
-              name="one_way_price"
-              value={form.one_way_price}
-              onChange={handleChange}
-              min="0"
-              step="0.01"
-              style={inputStyle}
-              placeholder="e.g. 18"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="round-trip-price" style={labelStyle}>
-              Round Trip Price (₹/km)
-            </label>
-            <input
-              id="round-trip-price"
-              type="number"
-              name="round_trip_price"
-              value={form.round_trip_price}
-              onChange={handleChange}
-              min="0"
-              step="0.01"
-              style={inputStyle}
-              placeholder="e.g. 15"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="driver-charge" style={labelStyle}>
-              Driver Charge (₹/day)
-            </label>
-            <input
-              id="driver-charge"
-              type="number"
-              name="driver_charge"
-              value={form.driver_charge}
-              onChange={handleChange}
-              min="0"
-              step="0.01"
-              style={inputStyle}
-              placeholder="e.g. 300"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="vehicle-type" style={labelStyle}>
-              Vehicle Type
-            </label>
-            <select
-              id="vehicle-type"
-              name="vehicle_type"
-              value={form.vehicle_type}
-              onChange={handleChange}
-              style={inputStyle}
-            >
-              <option value="AC">AC</option>
-              <option value="Non AC">Non AC</option>
-            </select>
+            <span>Total Taxis</span>
+            <h3>{taxis.length}</h3>
           </div>
         </div>
 
-        {/* Seat Capacity - Manual Input */}
-        <div style={{ marginBottom: "16px" }}>
-          <label htmlFor="seat-capacity" style={labelStyle}>
-            Seat Capacity
-          </label>
-          <input
-            id="seat-capacity"
-            type="text"
-            name="seat_capacity"
-            value={form.seat_capacity}
-            onChange={handleChange}
-            style={inputStyle}
-            placeholder="Example: 5+1"
-          />
+        <div className="tm-stat-card">
+          <div className="tm-stat-icon green">✓</div>
+          <div>
+            <span>Available Listings</span>
+            <h3>{taxis.length}</h3>
+          </div>
         </div>
 
-        <div style={{ marginBottom: "16px" }}>
-          <label htmlFor="taxi-image" style={labelStyle}>
-            Taxi Image
-          </label>
-          <input
-            id="taxi-image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleImageChange}
-          />
+        <div className="tm-stat-card">
+          <div className="tm-stat-icon orange">₹</div>
+          <div>
+            <span>Pricing Managed</span>
+            <h3>{taxis.length}</h3>
+          </div>
+        </div>
 
-          <small
-            style={{
-              display: "block",
-              color: "#666",
-              marginTop: "6px",
-            }}
-          >
-            JPG, PNG ya WEBP — maximum 5 MB.
-          </small>
+      </div>
 
-          {(imageFile || form.image) && (
-            <img
-              src={
-                imageFile
-                  ? URL.createObjectURL(imageFile)
-                  : getImageUrl(form.image)
-              }
-              alt="Taxi preview"
-              onError={(event) => {
-                event.currentTarget.style.display = "none";
-              }}
-              style={{
-                display: "block",
-                width: "220px",
-                maxWidth: "100%",
-                height: "140px",
-                objectFit: "cover",
-                marginTop: "12px",
-                borderRadius: "8px",
-                border: "1px solid #ddd",
-              }}
-            />
+      {/* Taxi Form */}
+      <div className="tm-card">
+
+        <div className="tm-card-header">
+          <div className="tm-card-title-icon">
+            {editingId ? "✎" : "+"}
+          </div>
+
+          <div>
+            <h3>{editingId ? "Edit Taxi" : "Add New Taxi"}</h3>
+            <p>
+              {editingId
+                ? "Update your existing taxi information."
+                : "Add a new vehicle to your taxi fleet."}
+            </p>
+          </div>
+
+          {editingId && (
+            <span className="tm-edit-badge">Editing</span>
           )}
         </div>
 
-        <div style={{ marginBottom: "16px" }}>
-          <label htmlFor="taxi-link" style={labelStyle}>
-            Booking Link
-          </label>
-          <input
-            id="taxi-link"
-            name="link"
-            value={form.link}
-            onChange={handleChange}
-            maxLength={300}
-            style={inputStyle}
-            placeholder="/booking"
-          />
+        <form onSubmit={handleSubmit} className="tm-card-body">
+
+          {/* Basic Information */}
+          <div className="tm-section-heading">
+            <span>01</span>
+            <div>
+              <h4>Basic Information</h4>
+              <p>Enter vehicle name and description.</p>
+            </div>
+          </div>
+
+          <div className="tm-form-grid">
+
+            <div className="tm-form-group">
+              <label>Taxi Name <span>*</span></label>
+
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                required
+                maxLength={255}
+                placeholder="Enter taxi name"
+              />
+            </div>
+
+            <div className="tm-form-group">
+              <label>Category</label>
+
+              <input
+                type="text"
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                maxLength={150}
+                placeholder="e.g. Airport Transfer"
+              />
+            </div>
+
+            <div className="tm-form-group tm-full">
+              <label>Description</label>
+
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                rows={4}
+                placeholder="Enter taxi description..."
+              />
+            </div>
+
+          </div>
+
+          {/* Pricing */}
+          <div className="tm-section-heading tm-section-gap">
+            <span>02</span>
+            <div>
+              <h4>Taxi Pricing Details</h4>
+              <p>Set your taxi fare and driver charges.</p>
+            </div>
+          </div>
+
+          <div className="tm-form-grid">
+
+            <div className="tm-form-group">
+              <label>One Way Price (₹/km)</label>
+
+              <div className="tm-input-prefix">
+                <span>₹</span>
+                <input
+                  type="number"
+                  name="one_way_price"
+                  value={form.one_way_price}
+                  onChange={handleChange}
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 18"
+                />
+              </div>
+            </div>
+
+            <div className="tm-form-group">
+              <label>Round Trip Price (₹/km)</label>
+
+              <div className="tm-input-prefix">
+                <span>₹</span>
+                <input
+                  type="number"
+                  name="round_trip_price"
+                  value={form.round_trip_price}
+                  onChange={handleChange}
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 15"
+                />
+              </div>
+            </div>
+
+            <div className="tm-form-group">
+              <label>Driver Charge (₹/day)</label>
+
+              <div className="tm-input-prefix">
+                <span>₹</span>
+                <input
+                  type="number"
+                  name="driver_charge"
+                  value={form.driver_charge}
+                  onChange={handleChange}
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 300"
+                />
+              </div>
+            </div>
+
+            <div className="tm-form-group">
+              <label>Vehicle Type</label>
+
+              <select
+                name="vehicle_type"
+                value={form.vehicle_type}
+                onChange={handleChange}
+              >
+                <option value="AC">AC</option>
+                <option value="Non AC">Non AC</option>
+              </select>
+            </div>
+
+            <div className="tm-form-group">
+              <label>Seat Capacity</label>
+
+              <input
+                type="text"
+                name="seat_capacity"
+                value={form.seat_capacity}
+                onChange={handleChange}
+                placeholder="Example: 5+1"
+              />
+            </div>
+
+          </div>
+
+          {/* Image */}
+          <div className="tm-section-heading tm-section-gap">
+            <span>03</span>
+            <div>
+              <h4>Taxi Image</h4>
+              <p>Upload a clear vehicle image.</p>
+            </div>
+          </div>
+
+          <div className="tm-form-group">
+
+            <label className="tm-upload-box">
+              <input
+                id="taxi-image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageChange}
+              />
+
+              <span className="tm-upload-icon">↑</span>
+              <strong>Click to upload taxi image</strong>
+              <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+            </label>
+
+            {(preview || form.image) && (
+              <div className="tm-preview">
+                <img
+                  src={preview || getImageUrl(form.image)}
+                  alt="Taxi preview"
+                />
+
+                <div>
+                  <strong>Image Preview</strong>
+                  <small>
+                    {imageFile ? imageFile.name : "Current taxi image"}
+                  </small>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+          {/* Booking Settings */}
+          <div className="tm-section-heading tm-section-gap">
+            <span>04</span>
+            <div>
+              <h4>Booking Settings</h4>
+              <p>Configure booking link and button text.</p>
+            </div>
+          </div>
+
+          <div className="tm-form-grid">
+
+            <div className="tm-form-group">
+              <label>Booking Link</label>
+
+              <input
+                type="text"
+                name="link"
+                value={form.link}
+                onChange={handleChange}
+                maxLength={300}
+                placeholder="/booking"
+              />
+            </div>
+
+            <div className="tm-form-group">
+              <label>Button Text</label>
+
+              <input
+                type="text"
+                name="button_text"
+                value={form.button_text}
+                onChange={handleChange}
+                maxLength={100}
+                placeholder="Book This Taxi"
+              />
+            </div>
+
+          </div>
+
+          {/* Actions */}
+          <div className="tm-form-actions">
+
+            <button
+              type="submit"
+              className="tm-btn tm-btn-primary"
+              disabled={saving}
+            >
+              {saving
+                ? "Saving..."
+                : editingId
+                  ? "✓ Update Taxi"
+                  : "+ Add New Taxi"}
+            </button>
+
+            {editingId && (
+              <button
+                type="button"
+                className="tm-btn tm-btn-light"
+                onClick={resetForm}
+              >
+                Cancel
+              </button>
+            )}
+
+          </div>
+
+        </form>
+      </div>
+
+      {/* Existing Taxis */}
+      <div className="tm-existing-header">
+        <div>
+          <h3>Existing Taxis</h3>
+          <p>View and manage all your registered vehicles.</p>
         </div>
 
-        <div style={{ marginBottom: "20px" }}>
-          <label htmlFor="taxi-button" style={labelStyle}>
-            Button Text
-          </label>
-          <input
-            id="taxi-button"
-            name="button_text"
-            value={form.button_text}
-            onChange={handleChange}
-            maxLength={100}
-            style={inputStyle}
-            placeholder="Book This Taxi"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={saving}
-          style={{
-            padding: "12px 22px",
-            border: "none",
-            borderRadius: "6px",
-            background: saving ? "#888" : "#f44343",
-            color: "#fff",
-            fontWeight: 600,
-            cursor: saving ? "not-allowed" : "pointer",
-          }}
-        >
-          {saving
-            ? "Saving..."
-            : editingId
-              ? "Update Taxi"
-              : "Add Taxi"}
-        </button>
-
-        {editingId && (
-          <button
-            type="button"
-            onClick={resetForm}
-            style={{
-              padding: "12px 22px",
-              marginLeft: "10px",
-              border: "none",
-              borderRadius: "6px",
-              background: "#666",
-              color: "#fff",
-              cursor: "pointer",
-            }}
-          >
-            Cancel
-          </button>
-        )}
-      </form>
-
-      <h3>Existing Taxis ({taxis.length})</h3>
+        <span className="tm-count-badge">
+          {taxis.length} Taxis
+        </span>
+      </div>
 
       {taxis.length === 0 ? (
-        <p>No taxis found. Upar se taxi add karein.</p>
+
+        <div className="tm-empty">
+          <div>🚕</div>
+          <h3>No Taxis Found</h3>
+          <p>Add your first taxi using the form above.</p>
+        </div>
+
       ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: "20px",
-          }}
-        >
+
+        <div className="tm-taxis-grid">
+
           {taxis.map((taxi) => (
-            <article
-              key={taxi.id}
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                overflow: "hidden",
-                minWidth: 0,
-              }}
-            >
-              {taxi.image && (
-                <img
-                  src={getImageUrl(taxi.image)}
-                  alt={taxi.name}
-                  onError={(event) => {
-                    event.currentTarget.style.display = "none";
-                  }}
-                  style={{
-                    width: "100%",
-                    height: "170px",
-                    objectFit: "cover",
-                  }}
-                />
-              )}
 
-              <div style={{ padding: "16px" }}>
-                <h4>{taxi.name}</h4>
-                <p style={{ color: "#666" }}>{taxi.category}</p>
-                <p style={{ overflowWrap: "anywhere" }}>
-                  {taxi.description}
-                </p>
+            <article className="tm-taxi-card" key={taxi.id}>
 
-                <p>
-                  <strong>One Way:</strong> ₹{taxi.one_way_price ?? 0}/km
-                </p>
-                <p>
-                  <strong>Round Trip:</strong> ₹{taxi.round_trip_price ?? 0}/km
-                </p>
-                <p>
-                  <strong>Driver Charge:</strong> ₹{taxi.driver_charge ?? 0}/day
-                </p>
-                <p>
-                  <strong>Vehicle:</strong> {taxi.vehicle_type || "AC"}
-                </p>
-                <p>
-                  <strong>Seat Capacity:</strong>{" "}
-                  {taxi.seat_capacity || "Not added"}
-                </p>
+              <div className="tm-taxi-image">
 
-                <button
-                  type="button"
-                  onClick={() => handleEdit(taxi)}
-                  style={{
-                    padding: "9px 15px",
-                    marginRight: "8px",
-                    marginBottom: "8px",
-                    border: "none",
-                    borderRadius: "5px",
-                    background: "#2675c9",
-                    color: "#fff",
-                    cursor: "pointer",
-                  }}
-                >
-                  Edit
-                </button>
+                {taxi.image ? (
+                  <img
+                    src={getImageUrl(taxi.image)}
+                    alt={taxi.name}
+                  />
+                ) : (
+                  <div className="tm-no-image">
+                    🚕 No Image Available
+                  </div>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => handleDelete(taxi.id)}
-                  style={{
-                    padding: "9px 15px",
-                    marginBottom: "8px",
-                    border: "none",
-                    borderRadius: "5px",
-                    background: "#c62828",
-                    color: "#fff",
-                    cursor: "pointer",
-                  }}
-                >
-                  Delete
-                </button>
+                <span className="tm-taxi-type">
+                  {taxi.vehicle_type || "AC"}
+                </span>
+
               </div>
+
+              <div className="tm-taxi-content">
+
+                <div className="tm-taxi-title-row">
+                  <div>
+                    <h4>{taxi.name}</h4>
+                    <span className="tm-category">
+                      {taxi.category || "Taxi Service"}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="tm-taxi-description">
+                  {taxi.description || "No description added."}
+                </p>
+
+                <div className="tm-taxi-features">
+                  <div>
+                    <span>Seats</span>
+                    <strong>♙ {taxi.seat_capacity || "N/A"}</strong>
+                  </div>
+
+                  <div>
+                    <span>Vehicle</span>
+                    <strong>{taxi.vehicle_type || "AC"}</strong>
+                  </div>
+                </div>
+
+                <div className="tm-price-details">
+
+                  <div>
+                    <span>One Way</span>
+                    <strong>₹{taxi.one_way_price ?? 0}/km</strong>
+                  </div>
+
+                  <div>
+                    <span>Round Trip</span>
+                    <strong>₹{taxi.round_trip_price ?? 0}/km</strong>
+                  </div>
+
+                  <div>
+                    <span>Driver Charge</span>
+                    <strong>₹{taxi.driver_charge ?? 0}/day</strong>
+                  </div>
+
+                </div>
+
+                <div className="tm-taxi-actions">
+
+                  <button
+                    type="button"
+                    className="tm-btn tm-btn-edit"
+                    onClick={() => handleEdit(taxi)}
+                  >
+                    ✎ Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    className="tm-btn tm-btn-delete"
+                    onClick={() => handleDelete(taxi.id)}
+                  >
+                    × Delete
+                  </button>
+
+                </div>
+
+              </div>
+
             </article>
+
           ))}
+
         </div>
       )}
+
     </div>
   );
 }

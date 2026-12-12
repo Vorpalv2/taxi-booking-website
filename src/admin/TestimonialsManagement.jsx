@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import "./TestimonialsManagement.css";
 
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
@@ -68,7 +69,6 @@ export default function TestimonialsManagement() {
 
   useEffect(() => {
     loadTestimonials();
-    // Load once when this component mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -82,7 +82,7 @@ export default function TestimonialsManagement() {
   };
 
   const resetForm = () => {
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
     setEditingId(null);
     setMessage("");
     setError("");
@@ -186,7 +186,7 @@ export default function TestimonialsManagement() {
           : "Testimonial added successfully."
       );
 
-      setForm(emptyForm);
+      setForm({ ...emptyForm });
       setEditingId(null);
 
       await loadTestimonials();
@@ -244,7 +244,7 @@ export default function TestimonialsManagement() {
       );
 
       if (editingId === id) {
-        setForm(emptyForm);
+        setForm({ ...emptyForm });
         setEditingId(null);
       }
 
@@ -254,48 +254,104 @@ export default function TestimonialsManagement() {
     }
   };
 
+  const averageRating = testimonials.length
+    ? (
+        testimonials.reduce(
+          (total, item) => total + (Number(item.rating) || 0),
+          0
+        ) / testimonials.length
+      ).toFixed(1)
+    : "0.0";
+
+  const fiveStarCount = testimonials.filter(
+    (item) => Number(item.rating) === 5
+  ).length;
+
   return (
-    <div className="rentgo-content">
-      <div className="rentgo-section-title">
+    <div className="tm-page">
+      <div className="tm-page-header">
         <div>
-          <h2>Testimonials Management</h2>
-          <p>Manage customer photos, reviews, locations and ratings.</p>
+          <span className="tm-eyebrow">CUSTOMER EXPERIENCE</span>
+          <h1>Testimonials Management</h1>
+          <p>Manage customer feedback, reviews, photos and ratings.</p>
         </div>
 
         <button
           type="button"
-          className="rentgo-secondary-button"
+          className="tm-refresh-btn"
           onClick={loadTestimonials}
           disabled={loading}
         >
-          Refresh
+          <span>↻</span> Refresh
         </button>
       </div>
 
+      <div className="tm-stats-grid">
+        <div className="tm-stat-card">
+          <div className="tm-stat-icon tm-purple-icon">♧</div>
+          <div>
+            <span>Total Reviews</span>
+            <h2>{testimonials.length}</h2>
+            <small>Customer testimonials</small>
+          </div>
+        </div>
+
+        <div className="tm-stat-card">
+          <div className="tm-stat-icon tm-yellow-icon">★</div>
+          <div>
+            <span>Average Rating</span>
+            <h2>{averageRating}<small className="tm-out-of"> / 5</small></h2>
+            <small>Overall customer rating</small>
+          </div>
+        </div>
+
+        <div className="tm-stat-card">
+          <div className="tm-stat-icon tm-green-icon">✦</div>
+          <div>
+            <span>5 Star Reviews</span>
+            <h2>{fiveStarCount}</h2>
+            <small>Highest rated feedback</small>
+          </div>
+        </div>
+      </div>
+
       {message && (
-        <div className="rentgo-success" role="status">
+        <div className="tm-alert tm-success-alert" role="status">
+          <span>✓</span>
           {message}
+          <button type="button" onClick={() => setMessage("")}>×</button>
         </div>
       )}
 
       {error && (
-        <div className="rentgo-error" role="alert">
+        <div className="tm-alert tm-error-alert" role="alert">
+          <span>!</span>
           {error}
+          <button type="button" onClick={() => setError("")}>×</button>
         </div>
       )}
 
-      <section className="rentgo-panel">
-        <div className="rentgo-panel-heading">
+      <section className="tm-panel">
+        <div className="tm-panel-heading">
+          <div className="tm-heading-icon">✎</div>
           <div>
-            <h2>{editingId !== null ? "Edit Testimonial" : "Add Testimonial"}</h2>
-            <p>Fields marked with * are required.</p>
+            <h2>{editingId !== null ? "Edit Testimonial" : "Add New Testimonial"}</h2>
+            <p>
+              {editingId !== null
+                ? "Update customer testimonial details."
+                : "Add a new customer review to your website."}
+            </p>
           </div>
+
+          {editingId !== null && (
+            <span className="tm-edit-badge">EDITING</span>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className="rentgo-testimonial-form">
-          <div className="rentgo-testimonial-grid">
-            <label>
-              Customer Name *
+        <form onSubmit={handleSubmit}>
+          <div className="tm-form-grid">
+            <label className="tm-field">
+              <span>Customer Name <b>*</b></span>
               <input
                 type="text"
                 name="name"
@@ -306,8 +362,8 @@ export default function TestimonialsManagement() {
               />
             </label>
 
-            <label>
-              Location
+            <label className="tm-field">
+              <span>Customer Location</span>
               <input
                 type="text"
                 name="location"
@@ -317,58 +373,68 @@ export default function TestimonialsManagement() {
               />
             </label>
 
-            <label>
-              Rating *
+            <label className="tm-field">
+              <span>Customer Rating <b>*</b></span>
               <select
                 name="rating"
                 value={form.rating}
                 onChange={handleChange}
                 required
               >
-                <option value={5}>5 Stars</option>
-                <option value={4}>4 Stars</option>
-                <option value={3}>3 Stars</option>
-                <option value={2}>2 Stars</option>
-                <option value={1}>1 Star</option>
+                <option value={5}>★★★★★ - 5 Stars</option>
+                <option value={4}>★★★★☆ - 4 Stars</option>
+                <option value={3}>★★★☆☆ - 3 Stars</option>
+                <option value={2}>★★☆☆☆ - 2 Stars</option>
+                <option value={1}>★☆☆☆☆ - 1 Star</option>
               </select>
             </label>
 
-            <label>
-              Customer Image
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleImageUpload}
-                disabled={uploading}
-              />
-              <small>JPG, PNG or WEBP; maximum 5 MB.</small>
-            </label>
+            <div className="tm-field">
+              <span>Customer Photo</span>
+              <label className="tm-upload-box">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageUpload}
+                  disabled={uploading}
+                />
+                <span className="tm-upload-icon">↑</span>
+                <strong>
+                  {uploading ? "Uploading image..." : "Click to upload photo"}
+                </strong>
+                <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+              </label>
+            </div>
 
-            <label className="rentgo-testimonial-review">
-              Customer Review *
+            <label className="tm-field tm-full-field">
+              <span>Customer Review <b>*</b></span>
               <textarea
                 name="review"
                 value={form.review}
                 onChange={handleChange}
-                placeholder="Enter customer feedback"
-                rows={4}
+                placeholder="Enter customer feedback..."
+                rows={5}
                 required
               />
             </label>
           </div>
 
           {form.image && (
-            <div className="rentgo-testimonial-image-preview">
+            <div className="tm-image-preview-box">
+              <div>
+                <strong>Customer Photo Preview</strong>
+                <small>Selected customer image</small>
+              </div>
               <img
                 src={getImageUrl(form.image)}
                 alt="Customer preview"
+                className="tm-image-preview"
               />
-              <span>Selected customer image</span>
             </div>
           )}
 
-          <label className="rentgo-testimonial-image-path">
-            Image Path
+          <label className="tm-field tm-image-path">
+            <span>Image Path</span>
             <input
               type="text"
               name="image"
@@ -378,10 +444,10 @@ export default function TestimonialsManagement() {
             />
           </label>
 
-          <div className="rentgo-testimonial-actions">
+          <div className="tm-form-actions">
             <button
               type="submit"
-              className="rentgo-primary-button"
+              className="tm-primary-btn"
               disabled={saving || uploading}
             >
               {uploading
@@ -389,14 +455,14 @@ export default function TestimonialsManagement() {
                 : saving
                   ? "Saving..."
                   : editingId !== null
-                    ? "Update Testimonial"
-                    : "Add Testimonial"}
+                    ? "✓ Update Testimonial"
+                    : "+ Add Testimonial"}
             </button>
 
             {editingId !== null && (
               <button
                 type="button"
-                className="rentgo-secondary-button"
+                className="tm-cancel-btn"
                 onClick={resetForm}
               >
                 Cancel Edit
@@ -406,76 +472,93 @@ export default function TestimonialsManagement() {
         </form>
       </section>
 
-      <section className="rentgo-panel">
-        <div className="rentgo-panel-heading">
+      <section className="tm-panel tm-list-panel">
+        <div className="tm-panel-heading">
+          <div className="tm-heading-icon">▤</div>
           <div>
             <h2>Customer Testimonials</h2>
-            <p>{testimonials.length} testimonial(s)</p>
+            <p>All customer reviews and feedback.</p>
           </div>
+          <span className="tm-count-pill">
+            {testimonials.length} Reviews
+          </span>
         </div>
 
         {loading ? (
-          <p className="rentgo-table-message">Loading testimonials...</p>
+          <div className="tm-loading">
+            <span className="tm-loader"></span>
+            <p>Loading testimonials...</p>
+          </div>
         ) : testimonials.length === 0 ? (
-          <p className="rentgo-table-message">
-            No testimonials found. Add your first customer review above.
-          </p>
+          <div className="tm-empty">
+            <div className="tm-empty-icon">☆</div>
+            <h3>No testimonials found</h3>
+            <p>Add your first customer review using the form above.</p>
+          </div>
         ) : (
-          <div className="rentgo-testimonial-list">
-            {testimonials.map((testimonial) => (
-              <article
-                className="rentgo-testimonial-card"
-                key={testimonial.id}
-              >
-                <div className="rentgo-testimonial-card-header">
-                  {testimonial.image ? (
-                    <img
-                      className="rentgo-testimonial-avatar"
-                      src={getImageUrl(testimonial.image)}
-                      alt={testimonial.name}
-                    />
-                  ) : (
-                    <div className="rentgo-testimonial-avatar-placeholder">
-                      {testimonial.name?.charAt(0)?.toUpperCase() || "C"}
-                    </div>
-                  )}
+          <div className="tm-testimonial-grid">
+            {testimonials.map((testimonial) => {
+              const rating = Math.min(
+                5,
+                Math.max(0, Number(testimonial.rating) || 0)
+              );
 
-                  <div className="rentgo-testimonial-customer">
-                    <h3>{testimonial.name}</h3>
-                    <p>{testimonial.location || "Location not provided"}</p>
-                    <div
-                      className="rentgo-testimonial-stars"
-                      aria-label={`${testimonial.rating} out of 5 stars`}
-                    >
-                      {"★".repeat(Number(testimonial.rating) || 0)}
-                      {"☆".repeat(5 - (Number(testimonial.rating) || 0))}
+              return (
+                <article className="tm-testimonial-card" key={testimonial.id}>
+                  <div className="tm-review-top">
+                    <span className="tm-quote-mark">“</span>
+                    <div className="tm-stars" aria-label={`${rating} out of 5 stars`}>
+                      {"★".repeat(rating)}
+                      {"☆".repeat(5 - rating)}
                     </div>
                   </div>
-                </div>
 
-                <p className="rentgo-testimonial-review-text">
-                  {testimonial.review}
-                </p>
+                  <p className="tm-review-text">
+                    {testimonial.review}
+                  </p>
 
-                <div className="rentgo-testimonial-actions">
-                  <button
-                    type="button"
-                    className="rentgo-secondary-button"
-                    onClick={() => handleEdit(testimonial)}
-                  >
-                    Edit
-                  </button>
+                  <div className="tm-customer-info">
+                    {testimonial.image ? (
+                      <img
+                        className="tm-avatar"
+                        src={getImageUrl(testimonial.image)}
+                        alt={testimonial.name}
+                      />
+                    ) : (
+                      <div className="tm-avatar-placeholder">
+                        {testimonial.name?.charAt(0)?.toUpperCase() || "C"}
+                      </div>
+                    )}
 
-                  <button
-                    type="button"
-                    className="rentgo-testimonial-delete"
-                    onClick={() => handleDelete(testimonial.id)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </article>
-            ))}
+                    <div className="tm-customer-details">
+                      <h3>{testimonial.name || "Customer"}</h3>
+                      <p>
+                        <span>⌖</span>
+                        {testimonial.location || "Location not provided"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="tm-card-actions">
+                    <button
+                      type="button"
+                      className="tm-edit-btn"
+                      onClick={() => handleEdit(testimonial)}
+                    >
+                      ✎ Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      className="tm-delete-btn"
+                      onClick={() => handleDelete(testimonial.id)}
+                    >
+                      ♲ Delete
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

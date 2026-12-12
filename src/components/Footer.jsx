@@ -153,27 +153,27 @@ export default function Footer() {
                 <h3>Quick Links</h3>
                 <div className="harshu-footer-line"></div>
 
-                <ul>
-                  <li>
-                    <Link to="/">Home</Link>
-                  </li>
+               <ul>
+  <li>
+    <Link to="/">Home</Link>
+  </li>
 
-                  <li>
-                    <Link to="/about">About</Link>
-                  </li>
+  <li>
+    <Link to="/about">About</Link>
+  </li>
 
-                  <li>
-                    <Link to="/services">Services</Link>
-                  </li>
+  <li>
+    <Link to="/services">Services</Link>
+  </li>
 
-                  <li>
-                    <Link to="/taxi">Taxi</Link>
-                  </li>
+  <li>
+    <Link to="/taxi">Taxi</Link>
+  </li>
 
-                  <li>
-                    <Link to="/contact">Contact Us</Link>
-                  </li>
-                </ul>
+  <li>
+    <Link to="/contact">Contact Us</Link>
+  </li>
+</ul>
               </div>
             </div>
 

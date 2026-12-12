@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import "./BannerManagement.css";
 
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
@@ -25,8 +26,8 @@ export default function BannerManagement() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
-  // API request helper
   async function request(url, options = {}) {
     const response = await fetch(`${API_URL}${url}`, {
       ...options,
@@ -48,7 +49,6 @@ export default function BannerManagement() {
     return data;
   }
 
-  // Load all banners
   async function loadBanners() {
     setLoading(true);
 
@@ -56,7 +56,7 @@ export default function BannerManagement() {
       const data = await request("/api/admin/banners");
       setBanners(data.banners || []);
     } catch (error) {
-      setMessage(error.message);
+      showMessage(error.message, "error");
     } finally {
       setLoading(false);
     }
@@ -66,7 +66,11 @@ export default function BannerManagement() {
     loadBanners();
   }, []);
 
-  // Handle text fields
+  function showMessage(text, type = "success") {
+    setMessage(text);
+    setMessageType(type);
+  }
+
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -76,22 +80,19 @@ export default function BannerManagement() {
     }));
   }
 
-  // Select image
   function handleImageChange(event) {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-    ) {
-      setMessage("Only JPG, PNG and WEBP images are allowed.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      showMessage("Only JPG, PNG and WEBP images are allowed.", "error");
       event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setMessage("Image size must be 5 MB or less.");
+      showMessage("Image size must be 5 MB or less.", "error");
       event.target.value = "";
       return;
     }
@@ -102,10 +103,9 @@ export default function BannerManagement() {
 
     setSelectedImage(file);
     setImagePreview(URL.createObjectURL(file));
-    setMessage("");
+    showMessage("");
   }
 
-  // Reset form
   function resetForm() {
     if (imagePreview) {
       URL.revokeObjectURL(imagePreview);
@@ -117,7 +117,6 @@ export default function BannerManagement() {
     setImagePreview("");
   }
 
-  // Upload image
   async function uploadImage() {
     if (!selectedImage) {
       return form.image_path;
@@ -140,12 +139,11 @@ export default function BannerManagement() {
     }
   }
 
-  // Add or update banner
   async function handleSubmit(event) {
     event.preventDefault();
 
     setSaving(true);
-    setMessage("");
+    showMessage("");
 
     try {
       if (!form.image_path && !selectedImage) {
@@ -161,8 +159,6 @@ export default function BannerManagement() {
       const payload = {
         ...form,
         image_path: imagePath,
-
-        // New banner Active, edited banner keeps its status
         is_active: editingId
           ? Boolean(existingBanner?.is_active)
           : true,
@@ -178,18 +174,20 @@ export default function BannerManagement() {
         }
       );
 
-      setMessage(result.message || "Banner saved successfully.");
+      showMessage(
+        result.message || "Banner saved successfully.",
+        "success"
+      );
 
       resetForm();
       await loadBanners();
     } catch (error) {
-      setMessage(error.message);
+      showMessage(error.message, "error");
     } finally {
       setSaving(false);
     }
   }
 
-  // Edit banner
   function editBanner(banner) {
     if (imagePreview) {
       URL.revokeObjectURL(imagePreview);
@@ -209,13 +207,12 @@ export default function BannerManagement() {
       is_active: Boolean(banner.is_active),
     });
 
-    setMessage("");
+    showMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Activate banner without deactivating other banners
   async function activateBanner(banner) {
-    setMessage("");
+    showMessage("");
 
     try {
       await request(`/api/admin/banners/${banner.id}`, {
@@ -231,16 +228,15 @@ export default function BannerManagement() {
         }),
       });
 
-      setMessage("Banner activated successfully!");
+      showMessage("Banner activated successfully!", "success");
       await loadBanners();
     } catch (error) {
-      setMessage(error.message);
+      showMessage(error.message, "error");
     }
   }
 
-  // Deactivate banner individually
   async function deactivateBanner(banner) {
-    setMessage("");
+    showMessage("");
 
     try {
       await request(`/api/admin/banners/${banner.id}`, {
@@ -256,14 +252,13 @@ export default function BannerManagement() {
         }),
       });
 
-      setMessage("Banner deactivated successfully!");
+      showMessage("Banner deactivated successfully!", "success");
       await loadBanners();
     } catch (error) {
-      setMessage(error.message);
+      showMessage(error.message, "error");
     }
   }
 
-  // Delete banner
   async function deleteBanner(banner) {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${banner.title}"?`
@@ -277,7 +272,7 @@ export default function BannerManagement() {
         { method: "DELETE" }
       );
 
-      setMessage(result.message || "Banner deleted.");
+      showMessage(result.message || "Banner deleted.", "success");
 
       if (editingId === banner.id) {
         resetForm();
@@ -285,11 +280,10 @@ export default function BannerManagement() {
 
       await loadBanners();
     } catch (error) {
-      setMessage(error.message);
+      showMessage(error.message, "error");
     }
   }
 
-  // Image URL helper
   function getImageUrl(imagePath) {
     if (!imagePath) return "";
 
@@ -304,185 +298,176 @@ export default function BannerManagement() {
     return `${API_URL}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
   }
 
-  const fieldStyle = {
-    width: "100%",
-    padding: "12px",
-    border: "1px solid #d9deea",
-    borderRadius: "8px",
-    marginTop: "6px",
-    boxSizing: "border-box",
-    font: "inherit",
-  };
-
-  const labelStyle = {
-    display: "block",
-    marginBottom: "16px",
-    fontWeight: 600,
-  };
-
-  const buttonStyle = {
-    padding: "10px 16px",
-    border: "1px solid #d9deea",
-    borderRadius: "8px",
-    cursor: "pointer",
-    background: "#fff",
-    fontWeight: 600,
-  };
+  const activeCount = banners.filter((banner) => banner.is_active).length;
+  const inactiveCount = banners.length - activeCount;
 
   return (
-    <div className="rentgo-content">
+    <div className="bm-page">
+      <div className="bm-page-header">
+        <div>
+          <span className="bm-eyebrow">WEBSITE CONTENT</span>
+          <h1>Banner Management</h1>
+          <p>Manage your website banners, images and promotional content.</p>
+        </div>
 
-      {/* Add / Edit Banner Form */}
-      <section
-        className="rentgo-panel"
-        style={{ marginBottom: 24 }}
-      >
-        <div className="rentgo-panel-heading">
+        <button
+          type="button"
+          className="bm-refresh-btn"
+          onClick={loadBanners}
+          disabled={loading}
+        >
+          <span className={loading ? "bm-spin" : ""}>↻</span>
+          Refresh
+        </button>
+      </div>
+
+      <div className="bm-stats-grid">
+        <div className="bm-stat-card">
+          <div className="bm-stat-icon bm-icon-purple">▣</div>
           <div>
-            <h2>{editingId ? "Edit Banner" : "Add New Banner"}</h2>
-            <p>
-              Upload and manage the banners displayed on your website.
-            </p>
+            <span>Total Banners</span>
+            <h2>{banners.length}</h2>
+            <small>All website banners</small>
           </div>
         </div>
 
-        {message && (
-          <p
-            role="status"
-            style={{
-              padding: 12,
-              overflowWrap: "anywhere",
-              background: "#f5f7fa",
-              borderRadius: 8,
-            }}
-          >
-            {message}
-          </p>
-        )}
+        <div className="bm-stat-card">
+          <div className="bm-stat-icon bm-icon-green">✓</div>
+          <div>
+            <span>Active Banners</span>
+            <h2>{activeCount}</h2>
+            <small>Currently active</small>
+          </div>
+        </div>
+
+        <div className="bm-stat-card">
+          <div className="bm-stat-icon bm-icon-orange">◷</div>
+          <div>
+            <span>Inactive Banners</span>
+            <h2>{inactiveCount}</h2>
+            <small>Currently inactive</small>
+          </div>
+        </div>
+      </div>
+
+      {message && (
+        <div
+          className={`bm-alert ${messageType === "error" ? "bm-alert-error" : "bm-alert-success"}`}
+          role="status"
+        >
+          <span>{messageType === "error" ? "!" : "✓"}</span>
+          {message}
+          <button type="button" onClick={() => setMessage("")}>×</button>
+        </div>
+      )}
+
+      <section className="bm-panel bm-form-panel">
+        <div className="bm-panel-heading">
+          <div className="bm-heading-icon">✎</div>
+          <div>
+            <h2>{editingId ? "Edit Banner" : "Create New Banner"}</h2>
+            <p>
+              {editingId
+                ? "Update your existing banner details."
+                : "Add a new promotional banner to your website."}
+            </p>
+          </div>
+          {editingId && <span className="bm-edit-tag">EDITING</span>}
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <label style={labelStyle}>
-            Banner Title *
-            <input
-              name="title"
-              value={form.title}
-              onChange={handleChange}
-              style={fieldStyle}
-              required
-              maxLength={300}
-            />
-          </label>
-
-          <label style={labelStyle}>
-            Subtitle
-            <input
-              name="subtitle"
-              value={form.subtitle}
-              onChange={handleChange}
-              style={fieldStyle}
-              maxLength={200}
-            />
-          </label>
-
-          <label style={labelStyle}>
-            Description
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              style={fieldStyle}
-              rows={4}
-            />
-          </label>
-
-          {/* Image Upload */}
-          <label style={labelStyle}>
-            Upload Banner Image *
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleImageChange}
-              style={fieldStyle}
-              required={!form.image_path}
-            />
-
-            <small
-              style={{
-                display: "block",
-                marginTop: 6,
-                color: "#666",
-                fontWeight: 400,
-              }}
-            >
-              JPG, PNG or WEBP. Maximum size: 5 MB.
-            </small>
-          </label>
-
-          {/* Image Preview */}
-          {(imagePreview || form.image_path) && (
-            <div style={{ marginBottom: 16 }}>
-              <p>Image Preview</p>
-
-              <img
-                src={imagePreview || getImageUrl(form.image_path)}
-                alt="Banner preview"
-                style={{
-                  display: "block",
-                  width: "100%",
-                  maxWidth: 500,
-                  maxHeight: 220,
-                  objectFit: "cover",
-                  borderRadius: 10,
-                }}
+          <div className="bm-form-grid">
+            <label className="bm-field">
+              <span>Banner Title <b>*</b></span>
+              <input
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="Enter banner title"
+                required
+                maxLength={300}
               />
+            </label>
+
+            <label className="bm-field">
+              <span>Subtitle</span>
+              <input
+                name="subtitle"
+                value={form.subtitle}
+                onChange={handleChange}
+                placeholder="Enter banner subtitle"
+                maxLength={200}
+              />
+            </label>
+
+            <label className="bm-field bm-full-field">
+              <span>Description</span>
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Write a short banner description..."
+                rows={4}
+              />
+            </label>
+
+            <div className="bm-field bm-full-field">
+              <span>Banner Image <b>*</b></span>
+              <label className="bm-upload-box">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                  required={!form.image_path}
+                />
+                <span className="bm-upload-icon">↑</span>
+                <strong>Click to upload banner image</strong>
+                <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+              </label>
+
+              {(imagePreview || form.image_path) && (
+                <div className="bm-preview-wrap">
+                  <div className="bm-preview-heading">
+                    <strong>Image Preview</strong>
+                    <span>Banner preview</span>
+                  </div>
+                  <img
+                    className="bm-image-preview"
+                    src={imagePreview || getImageUrl(form.image_path)}
+                    alt="Banner preview"
+                  />
+                </div>
+              )}
             </div>
-          )}
 
-          <label style={labelStyle}>
-            Button Text
-            <input
-              name="button_text"
-              value={form.button_text}
-              onChange={handleChange}
-              style={fieldStyle}
-              maxLength={100}
-              placeholder="Contact Us"
-            />
-          </label>
+            <label className="bm-field">
+              <span>Button Text</span>
+              <input
+                name="button_text"
+                value={form.button_text}
+                onChange={handleChange}
+                placeholder="Contact Us"
+                maxLength={100}
+              />
+            </label>
 
-          <label style={labelStyle}>
-            Button Link
-            <input
-              name="button_link"
-              value={form.button_link}
-              onChange={handleChange}
-              style={fieldStyle}
-              maxLength={300}
-              placeholder="/contact"
-            />
+            <label className="bm-field">
+              <span>Button Link</span>
+              <input
+                name="button_link"
+                value={form.button_link}
+                onChange={handleChange}
+                placeholder="/contact"
+                maxLength={300}
+              />
+              <small>Example: /contact</small>
+            </label>
+          </div>
 
-            <small
-              style={{
-                display: "block",
-                marginTop: 6,
-                color: "#666",
-                fontWeight: 400,
-              }}
-            >
-              Contact page ke liye /contact enter karein.
-            </small>
-          </label>
-
-          <div
-            style={{
-              display: "flex",
-              gap: 10,
-              flexWrap: "wrap",
-            }}
-          >
+          <div className="bm-form-actions">
             <button
               type="submit"
-              style={buttonStyle}
+              className="bm-primary-btn"
               disabled={saving || uploading}
             >
               {uploading
@@ -490,14 +475,14 @@ export default function BannerManagement() {
                 : saving
                   ? "Saving..."
                   : editingId
-                    ? "Update Banner"
-                    : "Add Banner"}
+                    ? "✓ Update Banner"
+                    : "+ Create Banner"}
             </button>
 
             {editingId && (
               <button
                 type="button"
-                style={buttonStyle}
+                className="bm-cancel-btn"
                 onClick={resetForm}
               >
                 Cancel Edit
@@ -507,112 +492,97 @@ export default function BannerManagement() {
         </form>
       </section>
 
-      {/* All Banners */}
-      <section className="rentgo-panel">
-        <div className="rentgo-panel-heading">
+      <section className="bm-panel bm-list-panel">
+        <div className="bm-panel-heading bm-list-heading">
+          <div className="bm-heading-icon">▤</div>
           <div>
             <h2>All Banners</h2>
-            <p>View, activate, deactivate, edit or delete banners.</p>
+            <p>View and manage all your website banners.</p>
           </div>
-
-          <button
-            type="button"
-            style={buttonStyle}
-            onClick={loadBanners}
-            disabled={loading}
-          >
-            Refresh
-          </button>
+          <span className="bm-count-pill">{banners.length} Banners</span>
         </div>
 
         {loading ? (
-          <p>Loading banners...</p>
+          <div className="bm-loading">
+            <span className="bm-loader"></span>
+            <p>Loading banners...</p>
+          </div>
         ) : banners.length === 0 ? (
-          <p>No banners found. Add your first banner above.</p>
+          <div className="bm-empty">
+            <div className="bm-empty-icon">▧</div>
+            <h3>No banners found</h3>
+            <p>Create your first banner using the form above.</p>
+          </div>
         ) : (
-          <div style={{ display: "grid", gap: 16 }}>
+          <div className="bm-banner-grid">
             {banners.map((banner) => (
-              <article
-                key={banner.id}
-                style={{
-                  border: "1px solid #e0e4ed",
-                  borderRadius: 12,
-                  padding: 16,
-                  display: "flex",
-                  gap: 16,
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                }}
-              >
-                <img
-                  src={getImageUrl(banner.image_path)}
-                  alt={banner.title}
-                  style={{
-                    width: 160,
-                    height: 100,
-                    objectFit: "cover",
-                    borderRadius: 8,
-                  }}
-                />
-
-                <div
-                  style={{
-                    flex: "1 1 220px",
-                    minWidth: 0,
-                  }}
-                >
-                  <h3>{banner.title}</h3>
-                  <p>{banner.subtitle}</p>
+              <article className="bm-banner-card" key={banner.id}>
+                <div className="bm-card-image-wrap">
+                  {banner.image_path ? (
+                    <img
+                      src={getImageUrl(banner.image_path)}
+                      alt={banner.title || "Banner"}
+                      className="bm-card-image"
+                    />
+                  ) : (
+                    <div className="bm-no-image">No Image</div>
+                  )}
 
                   <span
-                    style={{
-                      color: banner.is_active ? "green" : "red",
-                      fontWeight: 600,
-                    }}
+                    className={`bm-status ${banner.is_active ? "bm-status-active" : "bm-status-inactive"}`}
                   >
+                    <span></span>
                     {banner.is_active ? "Active" : "Inactive"}
                   </span>
+                </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: 8,
-                      flexWrap: "wrap",
-                      marginTop: 12,
-                    }}
-                  >
+                <div className="bm-card-content">
+                  <h3>{banner.title || "Untitled Banner"}</h3>
+                  <p className="bm-card-subtitle">
+                    {banner.subtitle || "No subtitle added"}
+                  </p>
+                  <p className="bm-card-description">
+                    {banner.description || "No description available."}
+                  </p>
+
+                  <div className="bm-card-link">
+                    <span>Button:</span>
+                    <strong>{banner.button_text || "Contact Us"}</strong>
+                  </div>
+
+                  <div className="bm-card-actions">
                     {!banner.is_active ? (
                       <button
                         type="button"
-                        style={buttonStyle}
+                        className="bm-action-activate"
                         onClick={() => activateBanner(banner)}
                       >
-                        Set Active
+                        ✓ Set Active
                       </button>
                     ) : (
                       <button
                         type="button"
-                        style={buttonStyle}
+                        className="bm-action-deactivate"
                         onClick={() => deactivateBanner(banner)}
                       >
-                        Deactivate
+                        ◷ Deactivate
                       </button>
                     )}
 
                     <button
                       type="button"
-                      style={buttonStyle}
+                      className="bm-action-edit"
                       onClick={() => editBanner(banner)}
                     >
-                      Edit
+                      ✎ Edit
                     </button>
 
                     <button
                       type="button"
-                      style={buttonStyle}
+                      className="bm-action-delete"
                       onClick={() => deleteBanner(banner)}
                     >
-                      Delete
+                      ♲ Delete
                     </button>
                   </div>
                 </div>

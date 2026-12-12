@@ -1,8 +1,9 @@
 
 import { useEffect, useState } from "react";
+import "./ContactManagement.css";
 
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
-import "./ContactManagement.css";
+
 const initialForm = {
   company_name: "RentGo",
   company_description: "",
@@ -33,18 +34,30 @@ export default function ContactManagement() {
   useEffect(() => {
     const loadContact = async () => {
       try {
+        if (!token) {
+          throw new Error("Admin session expired. Please login again.");
+        }
+
         const response = await fetch(`${API_URL}/api/admin/contact`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.message || "Failed to load contact details.");
+          throw new Error(
+            data.message || "Failed to load contact details."
+          );
         }
 
         if (data.contact) {
-          const contactData = { ...initialForm, ...data.contact };
+          const contactData = {
+            ...initialForm,
+            ...data.contact,
+          };
+
           setForm(contactData);
 
           if (contactData.logo) {
@@ -56,6 +69,7 @@ export default function ContactManagement() {
           }
         }
       } catch (err) {
+        console.error("Load Contact Error:", err);
         setError(err.message || "Unable to load contact details.");
       } finally {
         setLoading(false);
@@ -67,7 +81,11 @@ export default function ContactManagement() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setForm((previous) => ({ ...previous, [name]: value }));
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
   const handleLogoChange = (event) => {
@@ -75,37 +93,60 @@ export default function ContactManagement() {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image file.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setError("Please select a JPG, PNG or WEBP image.");
+      event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setError("Logo image must be smaller than 5 MB.");
+      event.target.value = "";
       return;
     }
 
+    if (logoPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(logoPreview);
+    }
+
     setError("");
+    setMessage("");
     setLogoFile(file);
     setLogoPreview(URL.createObjectURL(file));
   };
 
   const removeLogo = () => {
+    if (logoPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(logoPreview);
+    }
+
     setLogoFile(null);
     setLogoPreview("");
-    setForm((previous) => ({ ...previous, logo: "" }));
+
+    setForm((previous) => ({
+      ...previous,
+      logo: "",
+    }));
 
     const input = document.getElementById("company-logo-upload");
-    if (input) input.value = "";
+
+    if (input) {
+      input.value = "";
+    }
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     setSaving(true);
     setMessage("");
     setError("");
 
     try {
+      if (!token) {
+        throw new Error("Admin session expired. Please login again.");
+      }
+
       const formData = new FormData();
 
       Object.entries(form).forEach(([key, value]) => {
@@ -120,36 +161,64 @@ export default function ContactManagement() {
         formData.append("remove_logo", "true");
       }
 
-      const response = await fetch(`${API_URL}/api/admin/contact`, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
+      const response = await fetch(
+        `${API_URL}/api/admin/contact`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        }
+      );
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to save contact details.");
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Failed to save contact details."
+        );
       }
 
       if (data.contact) {
-        setForm({ ...initialForm, ...data.contact });
+        const contactData = {
+          ...initialForm,
+          ...data.contact,
+        };
 
-        if (data.contact.logo) {
-          setLogoPreview(
-            data.contact.logo.startsWith("http")
-              ? data.contact.logo
-              : `${API_URL}${data.contact.logo}`
-          );
+        setForm(contactData);
+
+        if (contactData.logo) {
+          const newLogoUrl = contactData.logo.startsWith("http")
+            ? contactData.logo
+            : `${API_URL}${contactData.logo}`;
+
+          if (logoPreview.startsWith("blob:")) {
+            URL.revokeObjectURL(logoPreview);
+          }
+
+          setLogoPreview(newLogoUrl);
+        } else {
+          if (logoPreview.startsWith("blob:")) {
+            URL.revokeObjectURL(logoPreview);
+          }
+          setLogoPreview("");
         }
 
         setLogoFile(null);
+
+        const fileInput = document.getElementById(
+          "company-logo-upload"
+        );
+
+        if (fileInput) {
+          fileInput.value = "";
+        }
       }
 
       setMessage("Contact details saved successfully.");
     } catch (err) {
+      console.error("Contact Save Error:", err);
       setError(err.message || "Unable to save contact details.");
     } finally {
       setSaving(false);
@@ -157,76 +226,135 @@ export default function ContactManagement() {
   };
 
   const fields = [
-    { name: "company_name", label: "Company Name", required: true },
-    { name: "phone1", label: "Phone Number 1", type: "tel" },
-    { name: "phone2", label: "Phone Number 2", type: "tel" },
-    { name: "email", label: "Company Email", type: "email" },
-    { name: "address", label: "Company Address", full: true },
-    { name: "google_map_url", label: "Google Maps Link", type: "url", full: true },
-    { name: "facebook_url", label: "Facebook URL", type: "url" },
-    { name: "instagram_url", label: "Instagram URL", type: "url" },
-    { name: "youtube_url", label: "YouTube URL", type: "url" },
-    { name: "linkedin_url", label: "LinkedIn URL", type: "url" },
-    { name: "x_url", label: "X (Twitter) URL", type: "url" },
+    {
+      name: "company_name",
+      label: "Company Name",
+      required: true,
+      icon: "▣",
+    },
+    {
+      name: "phone1",
+      label: "Phone Number 1",
+      type: "tel",
+      icon: "☎",
+    },
+    {
+      name: "phone2",
+      label: "Phone Number 2",
+      type: "tel",
+      icon: "☎",
+    },
+    {
+      name: "email",
+      label: "Company Email",
+      type: "email",
+      icon: "✉",
+    },
+    {
+      name: "address",
+      label: "Company Address",
+      full: true,
+      icon: "⌖",
+    },
+    {
+      name: "google_map_url",
+      label: "Google Maps Link",
+      full: true,
+      icon: "◎",
+    },
+  ];
+
+  const socialFields = [
+    { name: "facebook_url", label: "Facebook URL", icon: "f" },
+    { name: "instagram_url", label: "Instagram URL", icon: "◎" },
+    { name: "youtube_url", label: "YouTube URL", icon: "▶" },
+    { name: "linkedin_url", label: "LinkedIn URL", icon: "in" },
+    { name: "x_url", label: "X (Twitter) URL", icon: "𝕏" },
   ];
 
   if (loading) {
-    return <div className="rentgo-content">Loading contact details...</div>;
+    return (
+      <div className="cm-page">
+        <div className="cm-loading">
+          <span className="cm-loader"></span>
+          <p>Loading contact details...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="rentgo-content">
-      <div className="rentgo-section-title">
+    <div className="cm-page">
+      <div className="cm-page-header">
         <div>
-          <h2>Contact Us Management</h2>
-          <p>Manage your company information in one place.</p>
+          <span className="cm-eyebrow">COMPANY SETTINGS</span>
+          <h1>Contact Management</h1>
+          <p>Manage your company information, contact details and social links.</p>
         </div>
+
+        <div className="cm-header-icon">⚙</div>
       </div>
 
-      {message && <div className="rentgo-success">{message}</div>}
-      {error && <div className="rentgo-error">{error}</div>}
-
-      <section className="rentgo-panel">
-        <div className="rentgo-panel-heading">
-          <div>
-            <h2>Company Contact Details</h2>
-            <p>Manage your company logo and contact information.</p>
-          </div>
+      {message && (
+        <div className="cm-alert cm-success-alert" role="status">
+          <span>✓</span>
+          {message}
+          <button type="button" onClick={() => setMessage("")}>×</button>
         </div>
+      )}
 
-        <form onSubmit={handleSubmit} className="rentgo-contact-form">
+      {error && (
+        <div className="cm-alert cm-error-alert" role="alert">
+          <span>!</span>
+          {error}
+          <button type="button" onClick={() => setError("")}>×</button>
+        </div>
+      )}
 
-          {/* COMPANY LOGO */}
-          <div className="rentgo-logo-upload-section">
-            <div className="rentgo-logo-preview">
+      <form onSubmit={handleSubmit}>
+        {/* Company Logo */}
+        <section className="cm-panel">
+          <div className="cm-panel-heading">
+            <div className="cm-heading-icon">▣</div>
+            <div>
+              <h2>Company Branding</h2>
+              <p>Upload and manage your company logo.</p>
+            </div>
+          </div>
+
+          <div className="cm-logo-section">
+            <div className="cm-logo-preview">
               {logoPreview ? (
                 <img src={logoPreview} alt="Company Logo" />
               ) : (
-                <div className="rentgo-logo-placeholder">
+                <div className="cm-logo-placeholder">
                   <span>LOGO</span>
                 </div>
               )}
             </div>
 
-            <div className="rentgo-logo-upload-content">
+            <div className="cm-logo-content">
               <h3>Company Logo</h3>
-              <p>Upload your company logo. PNG, JPG, WEBP up to 5 MB.</p>
+              <p>
+                Upload your company logo to display across your website.
+                Recommended: transparent PNG.
+              </p>
 
-              <div className="rentgo-logo-actions">
+              <div className="cm-logo-actions">
                 <label
                   htmlFor="company-logo-upload"
-                  className="rentgo-logo-upload-btn"
+                  className="cm-upload-btn"
                 >
-                  Upload Logo
+                  ↑ Upload Logo
                 </label>
 
                 {logoPreview && (
                   <button
                     type="button"
-                    className="rentgo-logo-remove-btn"
+                    className="cm-remove-btn"
                     onClick={removeLogo}
                   >
-                    Remove Logo
+                    × Remove Logo
                   </button>
                 )}
               </div>
@@ -238,47 +366,124 @@ export default function ContactManagement() {
                 onChange={handleLogoChange}
                 hidden
               />
+
+              <small>PNG, JPG or WEBP · Maximum 5 MB</small>
+            </div>
+          </div>
+        </section>
+
+        {/* Basic Contact Details */}
+        <section className="cm-panel">
+          <div className="cm-panel-heading">
+            <div className="cm-heading-icon">☎</div>
+            <div>
+              <h2>Company Contact Details</h2>
+              <p>Update your company name, phone, email and address.</p>
             </div>
           </div>
 
-          <div className="rentgo-contact-grid">
+          <div className="cm-form-grid">
             {fields.map((field) => (
               <label
                 key={field.name}
-                className={field.full ? "rentgo-contact-full" : ""}
+                className={`cm-field ${field.full ? "cm-full-field" : ""}`}
               >
-                {field.label}{field.required ? " *" : ""}
+                <span>
+                  {field.icon} {field.label}
+                  {field.required && <b> *</b>}
+                </span>
+
+                {field.name === "address" ? (
+                  <textarea
+                    name={field.name}
+                    value={form[field.name] || ""}
+                    onChange={handleChange}
+                    rows={3}
+                    placeholder="Enter company address"
+                  />
+                ) : (
+                  <input
+                    type={field.type || "text"}
+                    name={field.name}
+                    value={form[field.name] || ""}
+                    onChange={handleChange}
+                    placeholder={`Enter ${field.label.toLowerCase()}`}
+                    required={field.required || false}
+                  />
+                )}
+              </label>
+            ))}
+          </div>
+        </section>
+
+        {/* Company Description */}
+        <section className="cm-panel">
+          <div className="cm-panel-heading">
+            <div className="cm-heading-icon">☷</div>
+            <div>
+              <h2>About Company</h2>
+              <p>Write a short introduction about your company.</p>
+            </div>
+          </div>
+
+          <label className="cm-field cm-full-field">
+            <span>Company Description</span>
+            <textarea
+              name="company_description"
+              value={form.company_description || ""}
+              onChange={handleChange}
+              rows={5}
+              placeholder="Tell customers about your company..."
+            />
+          </label>
+        </section>
+
+        {/* Social Media */}
+        <section className="cm-panel">
+          <div className="cm-panel-heading">
+            <div className="cm-heading-icon">◎</div>
+            <div>
+              <h2>Social Media Links</h2>
+              <p>Connect your website with your social media profiles.</p>
+            </div>
+          </div>
+
+          <div className="cm-social-grid">
+            {socialFields.map((field) => (
+              <label className="cm-field" key={field.name}>
+                <span>
+                  <i className="cm-social-icon">{field.icon}</i>
+                  {field.label}
+                </span>
+
                 <input
-                  type={field.type || "text"}
+                  type="text"
                   name={field.name}
                   value={form[field.name] || ""}
                   onChange={handleChange}
-                  required={field.required || false}
+                  placeholder={`Enter ${field.label}`}
                 />
               </label>
             ))}
+          </div>
+        </section>
 
-            <label className="rentgo-contact-full">
-              Company Description
-              <textarea
-                name="company_description"
-                value={form.company_description || ""}
-                onChange={handleChange}
-                rows={4}
-                placeholder="Tell customers about your company"
-              />
-            </label>
+        {/* Save */}
+        <div className="cm-save-section">
+          <div>
+            <strong>Save your company details</strong>
+            <p>Changes will be saved to your website settings.</p>
           </div>
 
           <button
             type="submit"
-            className="rentgo-primary-button"
+            className="cm-save-btn"
             disabled={saving}
           >
-            {saving ? "Saving..." : "Save Contact Details"}
+            {saving ? "Saving..." : "✓ Save Contact Details"}
           </button>
-        </form>
-      </section>
+        </div>
+      </form>
     </div>
   );
 }

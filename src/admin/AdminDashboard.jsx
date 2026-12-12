@@ -1,12 +1,16 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import BannerManagement from "./BannerManagement";
 import AboutManagement from "./AboutManagement";
 import ServicesManagement from "./ServicesManagement";
 import TaxisManagement from "./TaxisManagement";
 import TestimonialsManagement from "./TestimonialsManagement";
 import ContactManagement from "./ContactManagement";
+import GalleryManagement from "./GalleryManagement";
+
+import RoutesManagement from "./RoutesManagement";
 import {
   LayoutDashboard,
   Home,
@@ -25,23 +29,32 @@ import {
   Phone,
   RefreshCw,
   ExternalLink,
+  MapPin,
+  ArrowUpRight,
+  ShieldCheck,
+  Images,
+  Route,
 } from "lucide-react";
+
 import "./Admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
 const navigation = [
-  { label: "Dashboard", icon: LayoutDashboard },
-{ label: "Banner", icon: Home },
-  { label: "About Us", icon: Info },
-  { label: "Our Services", icon: BriefcaseBusiness },
-  { label: "Our Taxis", icon: CarFront },
-  { label: "Testimonials", icon: Users },
-  { label: "Bookings", icon: CalendarDays },
-  { label: "Customers", icon: Users },
-  { label: "Contact Us", icon: Phone },
-  { label: "Reports", icon: ChartNoAxesCombined },
-  { label: "Settings", icon: Settings },
+  { label: "Dashboard", icon: LayoutDashboard, group: "MAIN" },
+  { label: "Banner", icon: Home, group: "WEBSITE MANAGEMENT" },
+  { label: "About Us", icon: Info, group: "WEBSITE MANAGEMENT" },
+  { label: "Our Services", icon: BriefcaseBusiness, group: "WEBSITE MANAGEMENT" },
+  { label: "Our Taxis", icon: CarFront, group: "WEBSITE MANAGEMENT" },
+  { label: "Gallery", icon: Images, group: "WEBSITE MANAGEMENT" },
+  { label: "Our Routes", icon: Route, group: "WEBSITE MANAGEMENT" },
+  { label: "Testimonials", icon: Users, group: "WEBSITE MANAGEMENT" },
+  { label: "Contact Us", icon: Phone, group: "WEBSITE MANAGEMENT" },
+
+  { label: "Bookings", icon: CalendarDays, group: "BUSINESS MANAGEMENT" },
+  { label: "Customers", icon: Users, group: "BUSINESS MANAGEMENT" },
+  { label: "Reports", icon: ChartNoAxesCombined, group: "BUSINESS MANAGEMENT" },
+  { label: "Settings", icon: Settings, group: "BUSINESS MANAGEMENT" },
 ];
 
 export default function AdminDashboard() {
@@ -53,8 +66,46 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [company, setCompany] = useState({
+    company_name: "Harshu Tour and Travels",
+    logo: "",
+    phone1: "",
+    phone2: "",
+    email: "",
+    address: "",
+  });
+
   const token = sessionStorage.getItem("adminToken");
 
+  const getLogoUrl = (path) => {
+    if (!path) return "";
+    if (path.startsWith("http")) return path;
+    if (path.startsWith("/uploads/")) return `${API_URL}${path}`;
+    return path;
+  };
+
+  // Fetch company details
+  useEffect(() => {
+    async function fetchCompany() {
+      try {
+        const response = await fetch(`${API_URL}/api/contact`);
+        const data = await response.json();
+
+        if (response.ok && data.success && data.contact) {
+          setCompany((previous) => ({
+            ...previous,
+            ...data.contact,
+          }));
+        }
+      } catch (error) {
+        console.error("Company details loading error:", error);
+      }
+    }
+
+    fetchCompany();
+  }, []);
+
+  // Fetch bookings
   useEffect(() => {
     if (!token) {
       navigate("/admin/login", { replace: true });
@@ -93,9 +144,7 @@ export default function AdminDashboard() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err.message || "Unable to connect to the backend."
-          );
+          setError(err.message || "Unable to connect to the backend.");
         }
       } finally {
         if (!cancelled) {
@@ -111,11 +160,13 @@ export default function AdminDashboard() {
     };
   }, [navigate, token]);
 
+  // Logout
   const logout = () => {
     sessionStorage.removeItem("adminToken");
     navigate("/admin/login", { replace: true });
   };
 
+  // Refresh bookings
   const refreshBookings = async () => {
     setLoading(true);
     setError("");
@@ -139,7 +190,9 @@ export default function AdminDashboard() {
         throw new Error(data.message || "Unable to refresh bookings.");
       }
 
-      setBookings(Array.isArray(data.bookings) ? data.bookings : []);
+      setBookings(
+        Array.isArray(data.bookings) ? data.bookings : []
+      );
     } catch (err) {
       setError(err.message || "Could not refresh bookings.");
     } finally {
@@ -162,29 +215,29 @@ export default function AdminDashboard() {
       label: "Total Bookings",
       value: bookings.length,
       icon: CalendarDays,
-      color: "#e9efff",
-      iconColor: "#4568d4",
+      className: "stat-purple",
+      note: "All booking records",
     },
     {
       label: "Pending Bookings",
       value: pending,
       icon: Clock,
-      color: "#fff2d8",
-      iconColor: "#d18a00",
+      className: "stat-orange",
+      note: "Awaiting confirmation",
     },
     {
       label: "Confirmed Rides",
       value: confirmed,
       icon: CheckCircle,
-      color: "#dff7e9",
-      iconColor: "#168451",
+      className: "stat-green",
+      note: "Successfully confirmed",
     },
     {
       label: "Completed Rides",
       value: completed,
       icon: CarFront,
-      color: "#f1e7ff",
-      iconColor: "#8246bd",
+      className: "stat-blue",
+      note: "Successfully completed",
     },
   ];
 
@@ -193,19 +246,37 @@ export default function AdminDashboard() {
     setMenuOpen(false);
   };
 
+  const companyName =
+    company.company_name || "Harshu Tour and Travels";
+
+  const groups = ["MAIN", "WEBSITE MANAGEMENT", "BUSINESS MANAGEMENT"];
+
   return (
     <div className="rentgo-admin">
-      <aside
-        className={`rentgo-sidebar ${menuOpen ? "sidebar-open" : ""}`}
-      >
-        <div className="rentgo-sidebar-brand">
-          <span className="rentgo-brand-icon">
-            <CarFront size={25} />
-          </span>
 
-          <span>
-            RentGo<span className="rentgo-brand-dot">.</span>
-          </span>
+      {/* SIDEBAR */}
+      <aside className={`rentgo-sidebar ${menuOpen ? "sidebar-open" : ""}`}>
+
+        <div className="rentgo-sidebar-brand">
+          <div className="rentgo-brand-logo">
+            {company.logo ? (
+              <img
+                src={getLogoUrl(company.logo)}
+                alt={companyName}
+                className="rentgo-company-logo"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            ) : (
+              <CarFront size={25} />
+            )}
+          </div>
+
+          <div className="rentgo-brand-info">
+            <strong>{companyName}</strong>
+            <span>TRAVEL ADMIN PANEL</span>
+          </div>
 
           <button
             type="button"
@@ -217,30 +288,47 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        <p className="rentgo-nav-heading">WEBSITE MANAGEMENT</p>
+        <div className="rentgo-sidebar-content">
+          {groups.map((group) => {
+            const items = navigation.filter(
+              (item) => item.group === group
+            );
 
-        <nav className="rentgo-nav">
-          {navigation.map(({ label, icon: Icon }) => (
-            <button
-              type="button"
-              key={label}
-              className={`rentgo-nav-item ${
-                activePage === label ? "active" : ""
-              }`}
-              onClick={() => openPage(label)}
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+            return (
+              <div className="rentgo-nav-group" key={group}>
+                <p className="rentgo-nav-heading">{group}</p>
+
+                <nav className="rentgo-nav">
+                  {items.map(({ label, icon: Icon }) => (
+                    <button
+                      type="button"
+                      key={label}
+                      className={`rentgo-nav-item ${
+                        activePage === label ? "active" : ""
+                      }`}
+                      onClick={() => openPage(label)}
+                    >
+                      <Icon size={19} strokeWidth={1.9} />
+                      <span>{label}</span>
+
+                      {activePage === label && (
+                        <span className="rentgo-active-indicator" />
+                      )}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+            );
+          })}
+        </div>
 
         <div className="rentgo-sidebar-bottom">
           <div className="rentgo-admin-profile">
             <div className="rentgo-avatar">A</div>
-            <div>
+
+            <div className="rentgo-profile-info">
               <strong>Administrator</strong>
-              <span>RentGo Admin</span>
+              <span><ShieldCheck size={12} /> Authorized Admin</span>
             </div>
           </div>
 
@@ -255,6 +343,7 @@ export default function AdminDashboard() {
         </div>
       </aside>
 
+      {/* MOBILE OVERLAY */}
       {menuOpen && (
         <button
           type="button"
@@ -264,7 +353,10 @@ export default function AdminDashboard() {
         />
       )}
 
+      {/* MAIN CONTENT */}
       <main className="rentgo-main">
+
+        {/* TOPBAR */}
         <header className="rentgo-topbar">
           <button
             type="button"
@@ -275,25 +367,46 @@ export default function AdminDashboard() {
             <Menu size={23} />
           </button>
 
-          <div>
+          <div className="rentgo-topbar-title">
+            <span className="rentgo-breadcrumb">
+              Admin Panel <span>/</span> {activePage}
+            </span>
             <h1>{activePage}</h1>
-            <p>Manage your RentGo taxi website from one place.</p>
+            <p>
+              Manage {companyName} website and travel business from one place.
+            </p>
           </div>
 
           <div className="rentgo-topbar-right">
             <span className="rentgo-live-dot" />
-            Admin Portal
+            <span>Admin Portal</span>
           </div>
         </header>
 
+        {/* DASHBOARD */}
         {activePage === "Dashboard" && (
           <div className="rentgo-content">
-            <div className="rentgo-section-title">
+
+            <div className="rentgo-welcome-banner">
               <div>
+                <span className="rentgo-welcome-label">
+                  WELCOME BACK, ADMINISTRATOR
+                </span>
                 <h2>Dashboard Overview</h2>
                 <p>
-                  Monitor bookings and your taxi business activity.
+                  Here's what's happening with your travel business today.
                 </p>
+              </div>
+
+              <div className="rentgo-welcome-icon">
+                <CarFront size={65} strokeWidth={1.2} />
+              </div>
+            </div>
+
+            <div className="rentgo-section-title">
+              <div>
+                <h2>Business Statistics</h2>
+                <p>Overview of your booking performance</p>
               </div>
 
               <button
@@ -302,8 +415,11 @@ export default function AdminDashboard() {
                 onClick={refreshBookings}
                 disabled={loading}
               >
-                <RefreshCw size={15} />
-                {loading ? "Loading..." : "Refresh"}
+                <RefreshCw
+                  size={15}
+                  className={loading ? "rentgo-spin" : ""}
+                />
+                {loading ? "Loading..." : "Refresh Data"}
               </button>
             </div>
 
@@ -313,33 +429,30 @@ export default function AdminDashboard() {
               </div>
             )}
 
+            {/* STATISTICS */}
             <div className="rentgo-stats-grid">
-              {stats.map(
-                ({ label, value, icon: Icon, color, iconColor }) => (
-                  <article className="rentgo-stat-card" key={label}>
-                    <div
-                      className="rentgo-stat-icon"
-                      style={{
-                        background: color,
-                        color: iconColor,
-                      }}
-                    >
-                      <Icon size={23} />
+              {stats.map(({ label, value, icon: Icon, className, note }) => (
+                <article className="rentgo-stat-card" key={label}>
+                  <div className="rentgo-stat-top">
+                    <div className={`rentgo-stat-icon ${className}`}>
+                      <Icon size={22} />
                     </div>
+                    <ArrowUpRight size={17} className="rentgo-stat-arrow" />
+                  </div>
 
-                    <p>{label}</p>
-                    <h3>{loading ? "…" : value}</h3>
-                    <span>From your booking records</span>
-                  </article>
-                )
-              )}
+                  <p>{label}</p>
+                  <h3>{loading ? "…" : value}</h3>
+                  <span>{note}</span>
+                </article>
+              ))}
             </div>
 
+            {/* RECENT BOOKINGS */}
             <section className="rentgo-panel">
               <div className="rentgo-panel-heading">
                 <div>
-                  <h2>Recent Bookings</h2>
-                  <p>Latest taxi booking requests</p>
+                  <h2>Recent Cab Bookings</h2>
+                  <p>Latest travel booking requests</p>
                 </div>
 
                 <button
@@ -347,7 +460,7 @@ export default function AdminDashboard() {
                   className="rentgo-secondary-button"
                   onClick={() => openPage("Bookings")}
                 >
-                  View All
+                  View All <ArrowUpRight size={15} />
                 </button>
               </div>
 
@@ -360,17 +473,18 @@ export default function AdminDashboard() {
               )}
             </section>
 
+            {/* QUICK ACCESS */}
             <section className="rentgo-panel rentgo-quick-panel">
               <div className="rentgo-panel-heading">
                 <div>
-                  <h2>Website Management</h2>
-                  <p>Quick access to your website sections</p>
+                  <h2>Quick Access</h2>
+                  <p>Manage your company website sections</p>
                 </div>
               </div>
 
               <div className="rentgo-quick-grid">
                 {[
-                  { name: "Home Page", icon: Home },
+                  { name: "Banner", icon: Home },
                   { name: "About Us", icon: Info },
                   { name: "Our Services", icon: BriefcaseBusiness },
                   { name: "Our Taxis", icon: CarFront },
@@ -383,7 +497,9 @@ export default function AdminDashboard() {
                     key={name}
                     onClick={() => openPage(name)}
                   >
-                    <Icon size={21} />
+                    <span className="rentgo-quick-icon">
+                      <Icon size={20} />
+                    </span>
                     <span>{name}</span>
                     <ExternalLink size={15} />
                   </button>
@@ -393,101 +509,99 @@ export default function AdminDashboard() {
           </div>
         )}
 
-{activePage === "Banner" && <BannerManagement />}
-{activePage === "About Us" && <AboutManagement />}
-{activePage === "Our Services" && <ServicesManagement />}
-{activePage === "Our Taxis" && <TaxisManagement />}
-{activePage === "Testimonials" && <TestimonialsManagement />}
-{activePage === "Contact Us" && <ContactManagement />}
+        {/* MANAGEMENT SECTIONS */}
+        {activePage === "Banner" && <BannerManagement />}
+        {activePage === "About Us" && <AboutManagement />}
+        {activePage === "Our Services" && <ServicesManagement />}
+        {activePage === "Our Taxis" && <TaxisManagement />}
+        {activePage === "Testimonials" && <TestimonialsManagement />}
+        {activePage === "Our Routes" && <RoutesManagement />}
+        {activePage === "Contact Us" && <ContactManagement />}
+        {activePage === "Gallery" && <GalleryManagement />}
 
-{activePage === "Bookings" && (
-  <div className="rentgo-content">
-    {error && (
-      <div className="rentgo-error" role="alert">
-        {error}
-      </div>
-    )}
+        {/* ALL BOOKINGS */}
+        {activePage === "Bookings" && (
+          <div className="rentgo-content">
+            {error && (
+              <div className="rentgo-error" role="alert">
+                {error}
+              </div>
+            )}
 
-    <section className="rentgo-panel">
-      <div className="rentgo-panel-heading">
-        <div>
-          <h2>All Bookings</h2>
-          <p>Booking records received from your website</p>
-        </div>
+            <section className="rentgo-panel">
+              <div className="rentgo-panel-heading">
+                <div>
+                  <h2>All Cab Bookings</h2>
+                  <p>Booking records received from your website</p>
+                </div>
 
-        <button
-          type="button"
-          className="rentgo-secondary-button"
-          onClick={refreshBookings}
-          disabled={loading}
-        >
-          <RefreshCw size={15} />
-          Refresh
-        </button>
-      </div>
+                <button
+                  type="button"
+                  className="rentgo-secondary-button"
+                  onClick={refreshBookings}
+                  disabled={loading}
+                >
+                  <RefreshCw
+                    size={15}
+                    className={loading ? "rentgo-spin" : ""}
+                  />
+                  {loading ? "Loading..." : "Refresh"}
+                </button>
+              </div>
 
-      {loading ? (
-        <p className="rentgo-table-message">
-          Loading bookings...
-        </p>
-      ) : (
-        <BookingTable bookings={bookings} />
-      )}
-    </section>
-  </div>
-)}
-
-{![
-  "Dashboard",
-  "Bookings",
-  "Banner",
-  "About Us",
-  "Our Services",
-  "Our Taxis",
-  "Testimonials",
-  "Contact Us"
-].includes(activePage) && (
-  <div className="rentgo-content">
-    <section className="rentgo-panel rentgo-coming-soon">
-      <div className="rentgo-stat-icon">
-        {activePage === "Home Page" ? (
-          <Home size={27} />
-        ) : activePage === "About Us" ? (
-          <Info size={27} />
-        ) : activePage === "Our Services" ? (
-          <BriefcaseBusiness size={27} />
-        ) : activePage === "Our Taxis" ? (
-          <CarFront size={27} />
-        ) : activePage === "Customers" ? (
-          <Users size={27} />
-        ) : activePage === "Contact Us" ? (
-          <Phone size={27} />
-        ) : activePage === "Reports" ? (
-          <ChartNoAxesCombined size={27} />
-        ) : (
-          <Settings size={27} />
+              {loading ? (
+                <p className="rentgo-table-message">
+                  Loading bookings...
+                </p>
+              ) : (
+                <BookingTable bookings={bookings} />
+              )}
+            </section>
+          </div>
         )}
-      </div>
 
-      <h2>{activePage}</h2>
+        {/* OTHER SECTIONS */}
+        {![
+          "Dashboard",
+          "Bookings",
+          "Banner",
+          "About Us",
+          "Our Services",
+          "Our Taxis",
+          "Testimonials",
+          "Contact Us",
+        ].includes(activePage) && (
+          <div className="rentgo-content">
+            <section className="rentgo-panel rentgo-coming-soon">
+              <div className="rentgo-coming-icon">
+                {activePage === "Customers" ? (
+                  <Users size={30} />
+                ) : activePage === "Reports" ? (
+                  <ChartNoAxesCombined size={30} />
+                ) : (
+                  <Settings size={30} />
+                )}
+              </div>
 
-      <p>
-        This section is ready for its management features.
-        Database editing and saving will be added next.
-      </p>
+              <h2>{activePage}</h2>
 
-      <span className="rentgo-feature-note">
-        Content management setup pending
-      </span>
-    </section>
-  </div>
-)}
+              <p>
+                Manage your {companyName} travel business information
+                and activities from this section.
+              </p>
 
+              <span className="rentgo-feature-note">
+                Management features can be configured here.
+              </span>
+            </section>
+          </div>
+        )}
       </main>
     </div>
   );
 }
 
+// BOOKING TABLE
 function BookingTable({ bookings }) {
   if (!bookings.length) {
     return (
@@ -514,17 +628,29 @@ function BookingTable({ bookings }) {
         <tbody>
           {bookings.map((booking) => (
             <tr key={booking.id}>
-              <td>#{booking.id}</td>
-              <td>{booking.pickup_location}</td>
-              <td>{booking.drop_location}</td>
+              <td>
+                <strong className="rentgo-booking-id">
+                  #{booking.id}
+                </strong>
+              </td>
+
+              <td>
+                <span className="rentgo-location-cell">
+                  <MapPin size={14} />
+                  {booking.pickup_location || "—"}
+                </span>
+              </td>
+
+              <td>{booking.drop_location || "—"}</td>
+
               <td>
                 {booking.pickup_datetime
-                  ? new Date(
-                      booking.pickup_datetime
-                    ).toLocaleString("en-IN")
+                  ? new Date(booking.pickup_datetime).toLocaleString("en-IN")
                   : "—"}
               </td>
+
               <td>{booking.vehicle_type || "—"}</td>
+
               <td>
                 <span
                   className={`rentgo-status status-${String(

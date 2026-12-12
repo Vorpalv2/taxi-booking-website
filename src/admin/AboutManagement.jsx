@@ -1,17 +1,19 @@
 
 import { useEffect, useState } from "react";
+import "./AboutManagement.css";
 
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
-export default function AboutManagement() {
-  const [form, setForm] = useState({
-    heading: "",
-    description: "",
-    image_path: "/images/about-us-image.jpg",
-    button_text: "More About",
-    button_link: "/about",
-  });
+const initialForm = {
+  heading: "",
+  description: "",
+  image_path: "/images/about-us-image.jpg",
+  button_text: "More About",
+  button_link: "/about",
+};
 
+export default function AboutManagement() {
+  const [form, setForm] = useState(initialForm);
   const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -24,12 +26,10 @@ export default function AboutManagement() {
     if (!path) return "";
     if (path.startsWith("http")) return path;
 
-    // Uploaded images backend ke /uploads folder se serve hongi.
     if (path.startsWith("/uploads/")) {
       return `${API_URL}${path}`;
     }
 
-    // Public frontend images, jaise /images/about-us-image.jpg.
     return path;
   };
 
@@ -120,7 +120,6 @@ export default function AboutManagement() {
 
       let imagePath = form.image_path;
 
-      // Pehle selected image upload hogi.
       if (imageFile) {
         const uploadData = new FormData();
         uploadData.append("image", imageFile);
@@ -147,7 +146,6 @@ export default function AboutManagement() {
         imagePath = uploadResult.image_path;
       }
 
-      // Ab About Us ki details save hongi.
       const response = await fetch(`${API_URL}/api/admin/about`, {
         method: "PUT",
         headers: {
@@ -186,205 +184,181 @@ export default function AboutManagement() {
   };
 
   if (loading) {
-    return <div className="about-management">Loading About Us...</div>;
+    return (
+      <div className="am-page">
+        <div className="am-loading">
+          <span className="am-loader"></span>
+          <p>Loading About Us details...</p>
+        </div>
+      </div>
+    );
   }
 
-  return (
-    <div
-      className="about-management"
-      style={{
-        maxWidth: "850px",
-        margin: "0 auto",
-        padding: "24px",
-        background: "#fff",
-        borderRadius: "10px",
-      }}
-    >
-      <h2 style={{ marginBottom: "8px" }}>About Us Management</h2>
+  const previewImage = imageFile
+    ? URL.createObjectURL(imageFile)
+    : getImageUrl(form.image_path);
 
-      <p style={{ color: "#666", marginBottom: "24px" }}>
-        Yahan se website ke About Us section ko update kar sakte hain.
-      </p>
+  return (
+    <div className="am-page">
+      <div className="am-page-header">
+        <div>
+          <span className="am-eyebrow">WEBSITE CONTENT</span>
+          <h1>About Us Management</h1>
+          <p>Manage your website's About Us section and image.</p>
+        </div>
+
+        <div className="am-header-icon">✎</div>
+      </div>
 
       {message && (
-        <div
-          role="status"
-          style={{
-            padding: "12px",
-            marginBottom: "16px",
-            background: "#e8f7ec",
-            color: "#176b2c",
-            borderRadius: "6px",
-          }}
-        >
+        <div className="am-alert am-success-alert" role="status">
+          <span>✓</span>
           {message}
+          <button type="button" onClick={() => setMessage("")}>×</button>
         </div>
       )}
 
       {error && (
-        <div
-          role="alert"
-          style={{
-            padding: "12px",
-            marginBottom: "16px",
-            background: "#fdecec",
-            color: "#a12626",
-            borderRadius: "6px",
-          }}
-        >
+        <div className="am-alert am-error-alert" role="alert">
+          <span>!</span>
           {error}
+          <button type="button" onClick={() => setError("")}>×</button>
         </div>
       )}
 
-      <form onSubmit={handleSave}>
-        <div style={{ marginBottom: "18px" }}>
-          <label
-            htmlFor="about-heading"
-            style={{ display: "block", marginBottom: "7px", fontWeight: 600 }}
-          >
-            Heading
-          </label>
+      <div className="am-layout">
+        <section className="am-panel am-form-panel">
+          <div className="am-panel-heading">
+            <div className="am-heading-icon">✎</div>
+            <div>
+              <h2>Edit About Us Content</h2>
+              <p>Update the information displayed on your website.</p>
+            </div>
+          </div>
 
-          <input
-            id="about-heading"
-            type="text"
-            name="heading"
-            value={form.heading}
-            onChange={handleChange}
-            required
-            maxLength={300}
-            style={inputStyle}
-          />
-        </div>
+          <form onSubmit={handleSave}>
+            <div className="am-form-grid">
+              <label className="am-field am-full-field">
+                <span>About Us Heading <b>*</b></span>
+                <input
+                  type="text"
+                  name="heading"
+                  value={form.heading}
+                  onChange={handleChange}
+                  placeholder="Enter About Us heading"
+                  required
+                  maxLength={300}
+                />
+              </label>
 
-        <div style={{ marginBottom: "18px" }}>
-          <label
-            htmlFor="about-description"
-            style={{ display: "block", marginBottom: "7px", fontWeight: 600 }}
-          >
-            Description
-          </label>
+              <label className="am-field am-full-field">
+                <span>About Us Description</span>
+                <textarea
+                  name="description"
+                  value={form.description || ""}
+                  onChange={handleChange}
+                  rows={7}
+                  placeholder="Write your company introduction..."
+                />
+                <small>Enter the description displayed in the About Us section.</small>
+              </label>
 
-          <textarea
-            id="about-description"
-            name="description"
-            value={form.description || ""}
-            onChange={handleChange}
-            rows={5}
-            style={{ ...inputStyle, resize: "vertical" }}
-          />
-        </div>
+              <div className="am-field am-full-field">
+                <span>About Us Image</span>
 
-        <div style={{ marginBottom: "18px" }}>
-          <label
-            htmlFor="about-image"
-            style={{ display: "block", marginBottom: "7px", fontWeight: 600 }}
-          >
-            About Us Image
-          </label>
+                <label className="am-upload-box">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleImageChange}
+                  />
+                  <span className="am-upload-icon">↑</span>
+                  <strong>
+                    {imageFile ? imageFile.name : "Click to upload image"}
+                  </strong>
+                  <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+                </label>
+              </div>
 
-          <input
-            id="about-image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleImageChange}
-            style={{ display: "block", width: "100%" }}
-          />
+              <label className="am-field">
+                <span>Button Text</span>
+                <input
+                  type="text"
+                  name="button_text"
+                  value={form.button_text}
+                  onChange={handleChange}
+                  placeholder="More About"
+                  maxLength={100}
+                />
+              </label>
 
-          <small style={{ display: "block", marginTop: "6px", color: "#666" }}>
-            JPG, PNG ya WEBP — maximum 5 MB.
-          </small>
+              <label className="am-field">
+                <span>Button Link</span>
+                <input
+                  type="text"
+                  name="button_link"
+                  value={form.button_link}
+                  onChange={handleChange}
+                  placeholder="/about"
+                  maxLength={300}
+                />
+              </label>
+            </div>
 
-          {(imageFile || form.image_path) && (
-            <img
-              src={
-                imageFile
-                  ? URL.createObjectURL(imageFile)
-                  : getImageUrl(form.image_path)
-              }
-              alt="About Us preview"
-              onError={(event) => {
-                event.currentTarget.style.display = "none";
-              }}
-              style={{
-                display: "block",
-                marginTop: "14px",
-                width: "220px",
-                maxWidth: "100%",
-                height: "150px",
-                objectFit: "cover",
-                borderRadius: "8px",
-                border: "1px solid #ddd",
-              }}
-            />
-          )}
-        </div>
+            <div className="am-form-actions">
+              <button
+                type="submit"
+                className="am-primary-btn"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "✓ Save About Us"}
+              </button>
+            </div>
+          </form>
+        </section>
 
-        <div style={{ marginBottom: "18px" }}>
-          <label
-            htmlFor="about-button-text"
-            style={{ display: "block", marginBottom: "7px", fontWeight: 600 }}
-          >
-            Button Text
-          </label>
+        <aside className="am-preview-panel">
+          <div className="am-preview-heading">
+            <div className="am-heading-icon">▧</div>
+            <div>
+              <h2>Live Preview</h2>
+              <p>Preview your About Us content.</p>
+            </div>
+          </div>
 
-          <input
-            id="about-button-text"
-            type="text"
-            name="button_text"
-            value={form.button_text}
-            onChange={handleChange}
-            maxLength={100}
-            style={inputStyle}
-          />
-        </div>
+          <div className="am-preview-image-wrap">
+            {previewImage ? (
+              <img
+                src={previewImage}
+                alt="About Us preview"
+                className="am-preview-image"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            ) : (
+              <div className="am-no-image">No image selected</div>
+            )}
+          </div>
 
-        <div style={{ marginBottom: "24px" }}>
-          <label
-            htmlFor="about-button-link"
-            style={{ display: "block", marginBottom: "7px", fontWeight: 600 }}
-          >
-            Button Link
-          </label>
+          <div className="am-preview-content">
+            <span className="am-preview-label">ABOUT OUR COMPANY</span>
+            <h3>{form.heading || "Your About Us Heading"}</h3>
+            <p>
+              {form.description || "Your company description will appear here."}
+            </p>
 
-          <input
-            id="about-button-link"
-            type="text"
-            name="button_link"
-            value={form.button_link}
-            onChange={handleChange}
-            maxLength={300}
-            placeholder="/about"
-            style={inputStyle}
-          />
-        </div>
+            <button type="button" className="am-preview-button">
+              {form.button_text || "More About"} <span>→</span>
+            </button>
+          </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          style={{
-            padding: "12px 24px",
-            background: saving ? "#888" : "#f44343",
-            color: "#fff",
-            border: "none",
-            borderRadius: "6px",
-            cursor: saving ? "not-allowed" : "pointer",
-            fontWeight: 600,
-          }}
-        >
-          {saving ? "Saving..." : "Save About Us"}
-        </button>
-      </form>
+          <div className="am-preview-note">
+            <span>ⓘ</span>
+            This is an admin-side preview of your content.
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
-
-const inputStyle = {
-  display: "block",
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "11px 12px",
-  border: "1px solid #ccc",
-  borderRadius: "6px",
-  fontSize: "15px",
-};

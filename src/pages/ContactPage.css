@@ -434,3 +434,86 @@
     height: 320px;
   }
 }
+
+
+
+
+/* CONTACT SOCIAL MEDIA */
+
+.contact-social-section {
+    padding-bottom: 70px;
+    background: #fff;
+}
+
+.contact-social-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.contact-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 135px;
+  padding: 15px 20px;
+  color: #fff;
+  background: #171717;
+  border: 1px solid #d99a20;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.contact-social-icon svg {
+  font-size: 19px;
+  color: #e5a52b;
+}
+
+.contact-social-icon span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.contact-social-icon:hover {
+  background: #e5a52b;
+  color: #171717;
+  transform: translateY(-4px);
+}
+
+.contact-social-icon:hover svg {
+  color: #171717;
+}
+
+/* MAP */
+
+.contact-map-box iframe {
+  display: block;
+  width: 100%;
+  min-height: 400px;
+  border: 0;
+  border-radius: 12px;
+}
+
+@media (max-width: 575px) {
+  .contact-social-section {
+    padding: 45px 0;
+  }
+
+  .contact-social-links {
+    gap: 10px;
+  }
+
+  .contact-social-icon {
+    min-width: 125px;
+    padding: 12px;
+  }
+
+  .contact-map-box iframe {
+    min-height: 300px;
+  }
+}

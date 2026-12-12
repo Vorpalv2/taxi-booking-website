@@ -8,22 +8,29 @@ const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://l
 export default function Navbar() {
   const [services, setServices] = useState([]);
   const [taxis, setTaxis] = useState([]);
+  const [routes, setRoutes] = useState([]);
   const [contact, setContact] = useState(null);
   const [logo, setLogo] = useState("");
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [taxisOpen, setTaxisOpen] = useState(false);
+  const [routesOpen, setRoutesOpen] = useState(false);
 
   useEffect(() => {
     const loadNavbarData = async () => {
       try {
-        const [servicesResponse, taxisResponse, contactResponse] =
-          await Promise.all([
-            fetch(`${API_URL}/api/services`),
-            fetch(`${API_URL}/api/taxis`),
-            fetch(`${API_URL}/api/contact`),
-          ]);
+        const [
+          servicesResponse,
+          taxisResponse,
+          routesResponse,
+          contactResponse,
+        ] = await Promise.all([
+          fetch(`${API_URL}/api/services`),
+          fetch(`${API_URL}/api/taxis`),
+          fetch(`${API_URL}/api/routes`),
+          fetch(`${API_URL}/api/contact`),
+        ]);
 
         if (servicesResponse.ok) {
           const data = await servicesResponse.json();
@@ -33,6 +40,11 @@ export default function Navbar() {
         if (taxisResponse.ok) {
           const data = await taxisResponse.json();
           setTaxis(Array.isArray(data.taxis) ? data.taxis : []);
+        }
+
+        if (routesResponse.ok) {
+          const data = await routesResponse.json();
+          setRoutes(Array.isArray(data.routes) ? data.routes : []);
         }
 
         if (contactResponse.ok) {
@@ -63,6 +75,7 @@ export default function Navbar() {
     setMenuOpen(false);
     setServicesOpen(false);
     setTaxisOpen(false);
+    setRoutesOpen(false);
   };
 
   const phone = contact?.phone1 || contact?.phone2 || "";
@@ -80,11 +93,12 @@ export default function Navbar() {
               <span>✦ LOCAL TAXI SERVICES</span>
               <span>✦ OUTSTATION TRIPS</span>
               <span>✦ AIRPORT TRANSFERS</span>
-              <span>✦ CALL: 7489314789</span>
+              <span>✦ CALL: {phone || "7489314789"}</span>
             </div>
           ))}
         </div>
       </div>
+
       {/* MAIN NAVBAR */}
       <header className="taxi-main-header">
         <nav className="taxi-navbar">
@@ -198,6 +212,42 @@ export default function Navbar() {
                           onClick={closeMenu}
                         >
                           {taxi.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+
+                {/* OUR ROUTES DROPDOWN */}
+                <li
+                  className={`taxi-nav-item taxi-dropdown ${
+                    routesOpen ? "dropdown-open" : ""
+                  }`}
+                >
+                  <div className="taxi-dropdown-heading">
+                    <Link to="/our-routes" onClick={closeMenu}>
+                      Our Routes
+                    </Link>
+
+                    <button
+                      type="button"
+                      className="taxi-dropdown-toggle"
+                      onClick={() => setRoutesOpen(!routesOpen)}
+                      aria-label="Toggle routes dropdown"
+                      aria-expanded={routesOpen}
+                    >
+                      <span className="taxi-chevron"></span>
+                    </button>
+                  </div>
+
+                  <ul className="taxi-dropdown-menu">
+                    {routes.map((route) => (
+                      <li key={route.id}>
+                        <Link
+                          to={`/routes/${route.slug}`}
+                          onClick={closeMenu}
+                        >
+                          {route.title}
                         </Link>
                       </li>
                     ))}

@@ -7,8 +7,9 @@ import Services from "./Services";
 import Taxis from "./Taxis";
 import FAQContact from "./FAQContact";
 import Testimonials from "./Testimonials";
+import Gallery from "./Gallery";
 import { Link } from "react-router-dom";
-
+import OurRoutes from "./OurRoutes";
 const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5001" : "");
 
 export default function Home() {
@@ -21,9 +22,8 @@ export default function Home() {
     phone: "",
     pickup_location: "",
     drop_location: "",
-    travel_date: "",
-    travel_time: "",
-    message: "",
+    pickup_date: "",
+    vehicle_type: "Sedan",
   });
 
   useEffect(() => {
@@ -138,14 +138,16 @@ export default function Home() {
             </p>
 
             <div className="taxi-hero-buttons">
-              <Link to="/contact" className="taxi-main-btn">
-                Contact Us <span>↗</span>
-              </Link>
 
-              <Link to="/services" className="taxi-secondary-btn">
-                Explore Our Services
-              </Link>
-            </div>
+  <Link to="/contact" className="taxi-main-btn">
+    Contact Us <span>↗</span>
+  </Link>
+
+  <Link to="/services" className="taxi-secondary-btn">
+    Explore Our Services
+  </Link>
+
+</div>
 
             <div className="taxi-travel-points">
               <div><span>✓</span> Local Taxi</div>
@@ -155,116 +157,117 @@ export default function Home() {
 
           </div>
      {/* LEFT SIDE BOOKING FORM */}
-          <div className="taxi-booking-box" id="taxi-booking">
+       
+<div className="taxi-booking-box" id="taxi-booking">
 
-            <div className="taxi-booking-heading">
-              <span>BOOK YOUR RIDE</span>
-              <h2>Book Your Taxi</h2>
-              <p>Fill in your travel details to get started.</p>
-            </div>
+  <div className="taxi-booking-heading">
+    <span>BOOK YOUR RIDE</span>
+    <h2>Book Your Taxi</h2>
+    <p>Fill in your travel details to get started.</p>
+  </div>
 
-            <form onSubmit={handleSubmit}>
+  <form onSubmit={handleSubmit}>
 
-              <div className="taxi-booking-form-grid">
+    <div className="taxi-booking-form-grid">
 
-                {/* Name */}
-                <div className="taxi-booking-field">
-                  <label>Your Name</label>
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Enter your name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+      {/* Name */}
+      <div className="taxi-booking-field">
+        <label>Your Name</label>
+        <input
+          type="text"
+          name="name"
+          placeholder="Enter your name"
+          value={formData.name}
+          onChange={handleChange}
+          required
+        />
+      </div>
 
-                {/* Phone */}
-                <div className="taxi-booking-field">
-                  <label>Phone Number</label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Enter phone number"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    pattern="[0-9+\-\s]{10,15}"
-                    required
-                  />
-                </div>
+      {/* Phone */}
+      <div className="taxi-booking-field">
+        <label>Phone Number</label>
+        <input
+          type="tel"
+          name="phone"
+          placeholder="Enter phone number"
+          value={formData.phone}
+          onChange={handleChange}
+          pattern="[0-9+\-\s]{10,15}"
+          required
+        />
+      </div>
 
-                {/* Pickup Location */}
-                <div className="taxi-booking-field">
-                  <label>Pickup Location</label>
-                  <input
-                    type="text"
-                    name="pickup_location"
-                    placeholder="Enter pickup location"
-                    value={formData.pickup_location}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+      {/* Pickup Location */}
+      <div className="taxi-booking-field">
+        <label>Pickup Location</label>
+        <input
+          type="text"
+          name="pickup_location"
+          placeholder="Enter pickup location"
+          value={formData.pickup_location}
+          onChange={handleChange}
+          required
+        />
+      </div>
 
-                {/* Drop Location */}
-                <div className="taxi-booking-field">
-                  <label>Drop Location</label>
-                  <input
-                    type="text"
-                    name="drop_location"
-                    placeholder="Enter drop location"
-                    value={formData.drop_location}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+      {/* Drop Location */}
+      <div className="taxi-booking-field">
+        <label>Drop Location</label>
+        <input
+          type="text"
+          name="drop_location"
+          placeholder="Enter drop location"
+          value={formData.drop_location}
+          onChange={handleChange}
+          required
+        />
+      </div>
 
-                {/* Date */}
-                <div className="taxi-booking-field">
-                  <label>Travel Date</label>
-                  <input
-                    type="date"
-                    name="travel_date"
-                    value={formData.travel_date}
-                    onChange={handleChange}
-                    min={new Date().toISOString().split("T")[0]}
-                    required
-                  />
-                </div>
+      {/* Date */}
+      <div className="taxi-booking-field">
+        <label>Travel Date</label>
+        <input
+          type="date"
+          name="travel_date"
+          value={formData.travel_date}
+          onChange={handleChange}
+          min={new Date().toISOString().split("T")[0]}
+          required
+        />
+      </div>
 
-                {/* Time */}
-                <div className="taxi-booking-field">
-                  <label>Pickup Time</label>
-                  <input
-                    type="time"
-                    name="travel_time"
-                    value={formData.travel_time}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+      {/* Time */}
+      <div className="taxi-booking-field">
+        <label>Pickup Time</label>
+        <input
+          type="time"
+          name="travel_time"
+          value={formData.travel_time}
+          onChange={handleChange}
+          required
+        />
+      </div>
 
-                {/* Message Full Width */}
-                <div className="taxi-booking-field taxi-booking-full">
-                  <label>Your Message</label>
-                  <textarea
-                    name="message"
-                    placeholder="Enter your message..."
-                    rows="4"
-                    value={formData.message}
-                    onChange={handleChange}
-                  />
-                </div>
+      {/* Message Full Width */}
+      <div className="taxi-booking-field taxi-booking-full">
+        <label>Your Message</label>
+        <textarea
+          name="message"
+          placeholder="Enter your message..."
+          rows="4"
+          value={formData.message}
+          onChange={handleChange}
+        />
+      </div>
 
-              </div>
+    </div>
 
-              <button type="submit" className="taxi-booking-submit">
-                Book Your Taxi <span>→</span>
-              </button>
+    <button type="submit" className="taxi-booking-submit">
+      Book Your Taxi <span>→</span>
+    </button>
 
-            </form>
-          </div>
+  </form>
+</div>
 
 
         </div>
@@ -303,7 +306,10 @@ export default function Home() {
 
       <About />
       <Taxis />
+         {/* DYNAMIC GALLERY */}
+      <Gallery />
       <FAQContact />
+      <OurRoutes/>
       <Testimonials/>
 
     </main>

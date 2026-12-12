@@ -19,7 +19,8 @@ import ServicesPage from "./pages/ServicesPage";
 import TaxisPage from "./pages/TaxisPage";
 import TaxiDetailsPage from "./pages/TaxiDetailsPage";
 import ServiceDetailsPage from "./pages/ServiceDetailsPage";
-
+import OurRoutespage from "./pages/OurRoutespage";
+import RouteDetails from "./pages/RouteDetails";
 import AdminLogin from "./admin/AdminLogin";
 import AdminDashboard from "./admin/AdminDashboard";
 
@@ -47,6 +48,7 @@ function WebsiteLayout() {
           path="/services/:id"
           element={<ServiceDetailsPage />}
         />
+        <Route path="/our-routes" element={<OurRoutespage />} />
 
         <Route path="/taxi" element={<TaxisPage />} />
 
@@ -57,6 +59,7 @@ function WebsiteLayout() {
         <Route path="/contact" element={<ContactPage />} />
 
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/routes/:slug" element={<RouteDetails />} />
       </Routes>
 
       <Footer />
