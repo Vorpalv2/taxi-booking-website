@@ -1,6 +1,7 @@
 🚕 Most taxi websites are still stuck in 2015.
 
  ![Static Badge](https://img.shields.io/badge/React-v19.2-61DAFB?logo=react&logoColor=black&color=61DAFB)
+   ![Static Badge](https://img.shields.io/badge/Neon-00E599?logo=neon&logoColor=white&color=00E599)
   ![Static Badge](https://img.shields.io/badge/Vite-v8.3-646CFF?logo=vite&logoColor=white&color=646CFF)
   ![Static Badge](https://img.shields.io/badge/React_Router-v7.18-CA4245?logo=reactrouter&logoColor=white&color=CA4245)
   ![Static Badge](https://img.shields.io/badge/Bootstrap-v5.3-7952B3?logo=bootstrap&logoColor=white&color=7952B3)
