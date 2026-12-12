@@ -6,6 +6,9 @@ import pool from "./db.js";
 const email = "admin@gmail.com";
 const password = "Admin@1234";
 
+// this is just for demo, that email and password literally does nothing.
+
+
 async function createAdmin() {
   try {
     const passwordHash = await bcrypt.hash(password, 12);
