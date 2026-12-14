@@ -23,6 +23,7 @@ import OurRoutespage from "./pages/OurRoutespage";
 import RouteDetails from "./pages/RouteDetails";
 import AdminLogin from "./admin/AdminLogin";
 import AdminDashboard from "./admin/AdminDashboard";
+import ScrollToTop from "./ScrollToTop";
 
 import "./App.css";
 
@@ -70,7 +71,7 @@ function WebsiteLayout() {
 export default function App() {
   return (
     <BrowserRouter>
-
+ <ScrollToTop />
       {/* Dynamic Website Name and Favicon */}
       <WebsiteSettings />
 
