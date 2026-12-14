@@ -299,7 +299,7 @@
   color: #aaa;
 }
 
-.contact-submit-btn {
+/* .contact-submit-btn {
   display: inline-flex;
   align-items: center;
   gap: 22px;
@@ -312,7 +312,23 @@
   font-weight: 800;
   cursor: pointer;
   transition: .3s;
+} */
+.contact-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding: 15px 25px;
+  border: 0;
+  border-radius: 7px;
+  background: #ffbd3d;
+  color: #171717;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .3s;
 }
+
+
 
 .contact-submit-btn:hover {
   background: #171717;
